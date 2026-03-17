@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#CC2027">
+<title>Formation auditive jazz — Vitesse 6 — CLG</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --clg: #CC2027; --clg-dark: #8C1015; --clg-mid: #E8353B;
+    --clg-pale: #FAEAEA; --clg-light: #F5B8BA;
+    --bg: #F7F6F6; --surface: #FFFFFF;
+    --border: rgba(0,0,0,0.09); --border-mid: rgba(0,0,0,0.16);
+    --text: #1C1C1C; --text-2: #555; --text-3: #999;
+    --green-bg: #EAF3DE; --green-bd: #4A8A1A; --green-tx: #235208;
+    --err-bg: #FFF0F0; --err-bd: #CC2027; --err-tx: #7A0008;
+    --radius: 12px; --radius-lg: 16px;
+    --gold: #B8860B; --gold-bg: #FFFBEA;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+    padding: max(1.5rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right))
+             max(3rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));
+    touch-action: manipulation; width: 100%; overflow-x: hidden;
+  }
+  .app { max-width: 600px; margin: 0 auto; width: 100%; }
+
+  /* ── Header ── */
+  .clg-header {
+    background: var(--clg); border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem 1rem; margin-bottom: 1.5rem;
+    position: relative; overflow: hidden;
+  }
+  .clg-header::after {
+    content:''; position:absolute; right:-20px; top:-20px;
+    width:100px; height:100px; border-radius:50%; background:rgba(255,255,255,0.07);
+  }
+  .clg-logo-row { display:flex; align-items:center; margin-bottom:.75rem; }
+  .clg-logo { height:42px; width:auto; background:#fff; padding:4px 8px; border-radius:6px; }
+  .clg-header h1 { font-size:19px; font-weight:700; color:#fff; letter-spacing:-.3px; margin-bottom:2px; }
+  .clg-header .clg-sub { font-size:12px; color:rgba(255,255,255,.78); }
+  .clg-header .clg-badge {
+    display:inline-block; margin-top:6px;
+    background:rgba(255,255,255,0.18); color:#fff;
+    font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase;
+    padding:3px 10px; border-radius:20px; border:1px solid rgba(255,255,255,0.3);
+  }
+
+  /* ── Card ── */
+  .card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-lg); padding:1.5rem;
+    box-shadow:0 2px 10px rgba(0,0,0,0.07); margin-bottom:1rem;
+  }
+
+  /* ── Écran d'accueil ── */
+  .screen { display:none; }
+  .screen.active { display:block; }
+
+  .welcome-title {
+    text-align:center; font-size:22px; font-weight:800;
+    color:var(--text); margin-bottom:.25rem;
+  }
+  .welcome-sub {
+    text-align:center; font-size:13px; color:var(--text-3);
+    margin-bottom:1.5rem; font-style:italic;
+  }
+
+  .param-section { margin-bottom:1.25rem; }
+  .param-label {
+    font-size:13px; font-weight:600; color:var(--text-2);
+    margin-bottom:.5rem; display:block;
+  }
+  .btn-group { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn-opt {
+    flex:1; min-width:60px; padding:10px 8px; border-radius:var(--radius);
+    font-size:14px; font-weight:600; cursor:pointer;
+    border:1.5px solid var(--border-mid); background:var(--surface);
+    color:var(--text-2); text-align:center; transition:all .15s;
+    min-height:44px;
+  }
+  .btn-opt.sel {
+    background:var(--clg); border-color:var(--clg); color:#fff;
+  }
+  .btn-opt:active { transform:scale(.97); }
+
+  .btn-start {
+    width:100%; padding:16px; border-radius:var(--radius-lg);
+    font-size:17px; font-weight:800; cursor:pointer;
+    border:none; background:var(--clg); color:#fff;
+    margin-top:1rem; transition:background .15s, transform .1s;
+    min-height:56px; letter-spacing:.3px;
+  }
+  .btn-start:hover { background:var(--clg-mid); }
+  .btn-start:active { transform:scale(.98); background:var(--clg-dark); }
+
+  /* ── Écran quiz ── */
+  .top-bar {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:1rem; gap:12px;
+  }
+  .progress-txt { font-size:13px; color:var(--text-2); font-weight:600; white-space:nowrap; }
+  .progress-wrap { flex:1; background:#E8E6E6; border-radius:4px; height:7px; overflow:hidden; }
+  .progress { height:7px; border-radius:4px; background:var(--clg); transition:width .4s; }
+  .score-badge {
+    font-size:13px; font-weight:700; color:var(--clg);
+    background:var(--clg-pale); padding:4px 10px; border-radius:20px;
+    white-space:nowrap;
+  }
+
+  /* Minuterie */
+  .timer-wrap {
+    display:flex; align-items:center; justify-content:center;
+    gap:12px; margin-bottom:1rem;
+  }
+  .timer-circle {
+    width:72px; height:72px; border-radius:50%;
+    background:conic-gradient(var(--clg) 0deg, #E8E6E6 0deg);
+    display:flex; align-items:center; justify-content:center;
+    position:relative; transition:background .1s;
+    box-shadow: 0 2px 8px rgba(204,32,39,0.15);
+  }
+  .timer-inner {
+    width:58px; height:58px; border-radius:50%;
+    background:var(--surface);
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; font-weight:800; color:var(--text);
+  }
+  .timer-circle.urgent .timer-inner { color:var(--clg); }
+  .timer-info { font-size:12px; color:var(--text-3); text-align:center; }
+  .timer-pts { font-size:15px; font-weight:700; color:var(--text-2); }
+
+  /* Arpège toggle */
+  .arp-row {
+    display:flex; align-items:center; gap:10px; justify-content:center;
+    margin-bottom:1rem; font-size:13px; color:var(--text-2);
+  }
+  .arp-warn { font-size:11px; color:var(--clg); font-weight:600; }
+  .tog {
+    width:44px; height:26px; background:#CCC;
+    border-radius:13px; position:relative; cursor:pointer; transition:background .2s; flex-shrink:0;
+  }
+  .tog.on { background:var(--clg); }
+  .tog::after {
+    content:''; width:20px; height:20px; background:white; border-radius:50%;
+    position:absolute; top:3px; left:3px; transition:left .2s; box-shadow:0 1px 4px rgba(0,0,0,.3);
+  }
+  .tog.on::after { left:21px; }
+
+  /* Chord display */
+  .chord-symbol {
+    font-size:52px; font-weight:800; color:var(--text); letter-spacing:-2px;
+    text-align:center; min-height:64px; display:flex; align-items:center;
+    justify-content:center; margin-bottom:.25rem;
+  }
+  .chord-hidden {
+    font-size:38px; color:rgba(0,0,0,.15); letter-spacing:14px;
+    text-align:center; min-height:64px; display:flex; align-items:center; justify-content:center;
+  }
+  .playing-indicator {
+    text-align:center; font-size:12px; color:var(--clg); min-height:18px;
+    font-weight:600; letter-spacing:.3px; margin-bottom:.75rem;
+  }
+
+  /* Bouton écouter */
+  .btn-play {
+    width:100%; padding:14px 28px; border-radius:var(--radius); font-size:15px; font-weight:700;
+    cursor:pointer; border:none; background:var(--clg); color:#fff;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    transition:background .15s, transform .1s; min-height:52px;
+    margin-bottom:1rem; -webkit-tap-highlight-color:transparent;
+  }
+  .btn-play:hover { background:var(--clg-mid); }
+  .btn-play:active { transform:scale(.97); background:var(--clg-dark); }
+  .btn-play svg { width:14px; height:14px; fill:white; flex-shrink:0; }
+  .btn-play:disabled { opacity:.4; cursor:default; transform:none; }
+
+  /* Choix */
+  .choices-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  .ch-btn {
+    padding:14px 8px; border-radius:var(--radius); font-size:15px; cursor:pointer;
+    border:1.5px solid var(--border-mid); background:#F8F7F7; color:var(--text);
+    text-align:center; transition:all .1s; font-weight:600;
+    min-height:52px; -webkit-tap-highlight-color:transparent; line-height:1.2;
+  }
+  .ch-btn:hover { border-color:var(--clg); background:var(--clg-pale); }
+  .ch-btn:active { transform:scale(.97); }
+  .ch-btn.ok { background:var(--green-bg); border-color:var(--green-bd); color:var(--green-tx); }
+  .ch-btn.ko { background:var(--err-bg); border-color:var(--err-bd); color:var(--err-tx); }
+  .ch-btn:disabled { cursor:default; transform:none; }
+
+  .pts-flash {
+    text-align:center; font-size:28px; font-weight:800;
+    min-height:36px; margin:.5rem 0; animation:pop .3s ease;
+  }
+  .pts-flash.correct { color:var(--green-tx); }
+  .pts-flash.wrong   { color:var(--clg-dark); }
+  @keyframes pop { 0%{transform:scale(0.6);opacity:0} 60%{transform:scale(1.2)} 100%{transform:scale(1);opacity:1} }
+
+  .btn-next {
+    width:100%; padding:14px; border-radius:var(--radius-lg); font-size:15px; font-weight:700;
+    cursor:pointer; border:none; background:var(--clg); color:#fff; margin-top:.75rem;
+    transition:background .12s, transform .1s; min-height:52px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn-next:hover { background:var(--clg-mid); }
+  .btn-next:active { transform:scale(.97); }
+
+  /* ── Écran résultats ── */
+  .result-title {
+    text-align:center; font-size:26px; font-weight:800; color:var(--text);
+    margin-bottom:.5rem;
+  }
+  .result-total {
+    text-align:center; font-size:60px; font-weight:900; color:var(--clg);
+    line-height:1; margin:.5rem 0;
+  }
+  .result-sub { text-align:center; font-size:14px; color:var(--text-2); margin-bottom:1.5rem; }
+  .result-list { list-style:none; display:flex; flex-direction:column; gap:6px; margin-bottom:1.25rem; }
+  .result-list li {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 14px; border-radius:var(--radius);
+    font-size:13px; background:var(--bg); border:1px solid var(--border);
+  }
+  .result-list li .chord-name { font-weight:700; font-size:15px; }
+  .result-list li .pts-col { font-weight:800; font-size:16px; color:var(--clg); }
+  .result-list li.correct { border-color:var(--green-bd); background:var(--green-bg); }
+  .result-list li.correct .pts-col { color:var(--green-tx); }
+  .result-list li.wrong { border-color:var(--err-bd); background:var(--err-bg); }
+  .result-list li.wrong .pts-col { color:var(--clg-dark); }
+  .result-list li .detail { font-size:11px; color:var(--text-3); }
+
+  .btn-restart {
+    width:100%; padding:16px; border-radius:var(--radius-lg);
+    font-size:16px; font-weight:800; cursor:pointer;
+    border:none; background:var(--clg); color:#fff;
+    transition:background .15s; min-height:56px;
+  }
+  .btn-restart:hover { background:var(--clg-mid); }
+  .btn-restart:active { transform:scale(.98); background:var(--clg-dark); }
+
+  /* SF status */
+  .sf-status { text-align:center; font-size:11px; color:var(--text-3); margin-bottom:.5rem; min-height:16px; font-style:italic; }
+  .sf-status.loading { color:var(--clg); }
+  .sf-status.ready   { color:#3B6D11; }
+
+  footer {
+    text-align:center; margin-top:2rem; font-size:11px; color:var(--text-3);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+
+  @media (max-width:480px) {
+    .clg-header { padding:1rem; }
+    .clg-header h1 { font-size:16px; }
+    .chord-symbol { font-size:42px; }
+    .choices-grid { gap:8px; }
+    .ch-btn { font-size:14px; padding:12px 6px; }
+  }
+</style>
+
+<script>
+// Variable globale partagée entre les deux blocs script
+var timbre = 'sf_piano';
+
+// ── Samples réels : soundfont-player ─────────────────────────────
+// Nécessite internet au 1er chargement. Fonctionne ensuite hors ligne (cache navigateur).
+// Compatible desktop + iOS Safari + Android Chrome.
+
+const SF_INSTRUMENT_NAMES = {
+  sf_piano:      'acoustic_grand_piano',
+  sf_vibraphone: 'vibraphone',
+  sf_guitar:     'electric_jazz_guitar',
+  sf_organ:      'drawbar_organ',
+};
+
+let sfInstruments = {};
+let sfAudioCtx    = null;
+let sfUnlocked    = false;
+
+function setSfStatus(msg, cls) {
+  const el = document.getElementById('sf-status');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'sf-status' + (cls ? ' ' + cls : '');
+}
+
+// ── Crée/récupère l'AudioContext ────────────────────────────────
+function getSfAudioCtx() {
+  if (!sfAudioCtx || sfAudioCtx.state === 'closed') {
+    sfAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  return sfAudioCtx;
+}
+
+// ── Keepalive silencieux — empêche la suspension iOS ───────────
+let _sfKeepalive = null;
+function startSfKeepalive() {
+  if (_sfKeepalive || !sfAudioCtx) return;
+  try {
+    const osc  = sfAudioCtx.createOscillator();
+    const gain = sfAudioCtx.createGain();
+    gain.gain.setValueAtTime(0, sfAudioCtx.currentTime);
+    osc.connect(gain);
+    gain.connect(sfAudioCtx.destination);
+    osc.start();
+    _sfKeepalive = osc;
+  } catch(e) {}
+}
+
+// ── Déverrouillage iOS ──────────────────────────────────────────
+// DOIT être appelé directement dans un handler touchstart/click,
+// de façon synchrone, pour que Safari autorise la lecture audio.
+function unlockAudioCtx() {
+  if (sfUnlocked) return;
+  const ctx = getSfAudioCtx();
+  // Buffer silencieux d'1 sample — débloque Safari immédiatement
+  try {
+    const buf = ctx.createBuffer(1, 1, ctx.sampleRate);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    src.start(0);
+  } catch(e) {}
+  if (ctx.state === 'suspended') {
+    ctx.resume().then(() => { startSfKeepalive(); }).catch(() => {});
+  } else {
+    startSfKeepalive();
+  }
+  sfUnlocked = true;
+}
+
+// ── Chargement soundfont-player ─────────────────────────────────
+function loadSfInstrument(key, cb) {
+  if (sfInstruments[key]) { cb(sfInstruments[key]); return; }
+  const name = SF_INSTRUMENT_NAMES[key];
+  if (!name) { cb(null); return; }
+
+  function doLoad() {
+    const ctx = getSfAudioCtx();
+    Soundfont.instrument(ctx, name, {
+      soundfont: 'MusyngKite',
+      format:    'mp3',
+      gain:      11.0,
+    }).then(function(instr) {
+      sfInstruments[key] = instr;
+      cb(instr);
+    }).catch(function() {
+      Soundfont.instrument(ctx, name, { gain: 11.0 })
+        .then(function(instr) { sfInstruments[key] = instr; cb(instr); })
+        .catch(function()     { cb(null); });
+    });
+  }
+
+  if (window.Soundfont) {
+    doLoad();
+  } else {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/soundfont-player@0.12.0/dist/soundfont-player.min.js';
+    s.onload  = function() { window.Soundfont ? doLoad() : cb(null); };
+    s.onerror = function() { cb(null); };
+    document.head.appendChild(s);
+  }
+}
+
+function playSfNote(key, freq, absTime, duration, gain) {
+  const instr = sfInstruments[key];
+  if (!instr || !sfAudioCtx) return false;
+  const midi = Math.round(69 + 12 * Math.log2(freq / 440));
+  if (midi < 21 || midi > 108) return false;
+  // Si le contexte est suspendu, le déverrouiller et jouer quand même —
+  // la note est schedulée dans le futur, le contexte aura le temps de reprendre
+  if (sfAudioCtx.state === 'suspended') {
+    sfAudioCtx.resume().catch(() => {});
+  }
+  const when = Math.max(absTime, sfAudioCtx.currentTime + 0.05);
+  try {
+    instr.play(midi, when, { duration: duration, gain: gain * 11 });
+    return true;
+  } catch(e) { return false; }
+}
+
+// ── État du chargement soundfont ────────────────────────────────
+let sfPreloaded = false;
+let sfPending   = false;
+let sfPendingCallbacks = [];
+
+function preloadDefaultSf() {
+  if (sfPreloaded || sfPending || !timbre.startsWith('sf_')) return;
+  sfPending = true;
+  setSfStatus('Chargement…', 'loading');
+  loadSfInstrument(timbre, function(instr) {
+    sfPending = false;
+    if (instr) {
+      sfPreloaded = true;
+      setSfStatus('✓ Prêt', 'ready');
+      setTimeout(() => setSfStatus(''), 2000);
+      sfPendingCallbacks.forEach(fn => fn());
+      sfPendingCallbacks = [];
+    } else {
+      timbre = 'piano';
+      const sel = document.getElementById('timbre-sel');
+      if (sel) sel.value = 'piano';
+      setSfStatus('Hors ligne — piano synthétisé utilisé', 'error');
+      setTimeout(() => setSfStatus(''), 4000);
+      sfPendingCallbacks.forEach(fn => fn());
+      sfPendingCallbacks = [];
+    }
+  });
+}
+
+// Desktop : chargement dès le chargement de la page
+window.addEventListener('load', function() {
+  if (timbre.startsWith('sf_')) preloadDefaultSf();
+});
+
+// iOS/Safari : déverrouillage synchrone au 1er touch (CRITIQUE)
+document.addEventListener('touchstart', function iosTouchUnlock() {
+  unlockAudioCtx();
+  preloadDefaultSf();
+}, { once: true, passive: true });
+
+// Desktop : idem au premier clic
+document.addEventListener('click', function desktopClickUnlock() {
+  unlockAudioCtx();
+  preloadDefaultSf();
+}, { once: true });
+</script>
+
+<body>
+<div class="app">
+
+  <div class="clg-header">
+    <div class="clg-logo-row">
+      <img class="clg-logo" src="data:image/jpeg;base64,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8F8//wATR/w7p/bv/wCiReKv/BfP/wDE0Af6Hv7Gv/B2h+zn+2L+1N4F/Zb8M/C/xHpOoeOdXh0iC8upbYxRNMcB2CSFsD2Ff1xV/kNf8EYP2G/2xPh//wAFUfgR408bfDPxHpWk6b4vsp7q8urKWOKKNX5d3IwAK/15aACiiigAooooAKKKKACiiigAooooAKKKKAP/1P7+KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigArLvtJ0vUwv9oW0Vzt6eagbH51qUUAV44o44wkYAUdAOlWKKKACiiigAooooAzL7SdM1LH9oW0Vxt6eaobH51bSJIVEcYCgdAOKsUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABVeWKOaMxzBWB+8D0qxRQBiWWi6LpjGTTLOC3L/eaJApP5CtuiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA/9X+/iiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigDH1DULLSLKbUdUnS1t4EMsksrBVRRySSeAB3Jryr/hpX9nP/ooHhv/AMGNr/8AHa8P/wCClEjJ/wAE9vjdJGcMPA2sYI/685a/xAP7c1j/AJ/J/wDvs/8AxVAH+7f/AMNK/s5/9FA8N/8Agxtf/jtH/DSv7Of/AEUDw3/4MbX/AOO1/hIf25rH/P5P/wB9n/4qj+3NY/5/J/8Avs//ABVAH+7f/wANK/s5/wDRQPDf/gxtf/jteg+F/GHhPxtpa654M1S01ayLFPtFlMk0e4dRvjLLkd6/wT/7c1j/AJ/J/wDvs/8AxVf6rP8AwaJXFxdf8EedNmupGlf/AIS3V/mY5P34/WgD+oOiiigAooooAKKKKACiiigAooooAK8s8T/Gj4PeCdVOh+NPFejaPfIAzQ315BDIAeQdsjq2DXqdf5S//B27qWpWn/BYDXobeeWJP+Ef0vhWIH/HsnpQB/p9/wDDSv7Of/RQPDf/AIMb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KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/1f7+KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/1v7+KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/2Q==" alt="Collège Lionel-Groulx">
+    </div>
+    <h1>Formation auditive jazz</h1>
+    <div class="clg-sub">Collège Lionel-Groulx · Guillaume St-Laurent</div>
+    <span class="clg-badge">⚡ Vitesse · 6 choix</span>
+  </div>
+
+  <div class="sf-status" id="sf-status"></div>
+
+  <!-- ══ ÉCRAN 1 : Accueil / Paramètres ══ -->
+  <div class="screen active" id="screen-home">
+    <div class="card">
+      <div class="welcome-title">Quiz de reconnaissance d'accords</div>
+      <div class="welcome-sub">Test de rapidité</div>
+
+      <div class="param-section">
+        <span class="param-label">Nombre de questions</span>
+        <div class="btn-group" id="grp-nb">
+          <button class="btn-opt sel" data-val="5"  onclick="selParam('nb',5,this)">5</button>
+          <button class="btn-opt"     data-val="10" onclick="selParam('nb',10,this)">10</button>
+          <button class="btn-opt"     data-val="15" onclick="selParam('nb',15,this)">15</button>
+          <button class="btn-opt"     data-val="20" onclick="selParam('nb',20,this)">20</button>
+        </div>
+      </div>
+
+      <div class="param-section">
+        <span class="param-label">Catégorie d'accords</span>
+        <div class="btn-group" id="grp-cat">
+          <button class="btn-opt sel" data-val="all"  onclick="selParam('cat','all',this)">Tout mélangé</button>
+          <button class="btn-opt"     data-val="4"    onclick="selParam('cat','4',this)">4 sons</button>
+          <button class="btn-opt"     data-val="5"    onclick="selParam('cat','5',this)">5 sons</button>
+          <button class="btn-opt"     data-val="6plus" onclick="selParam('cat','6plus',this)">6 sons et +</button>
+        </div>
+      </div>
+
+      <div class="param-section">
+        <span class="param-label">Instrument</span>
+        <div class="btn-group" id="grp-timbre">
+          <button class="btn-opt sel" data-val="sf_piano"      onclick="selParam('timbre','sf_piano',this)">Piano à queue</button>
+          <button class="btn-opt"     data-val="sf_vibraphone" onclick="selParam('timbre','sf_vibraphone',this)">Vibraphone</button>
+          <button class="btn-opt"     data-val="sf_guitar"     onclick="selParam('timbre','sf_guitar',this)">Guitare jazz</button>
+          <button class="btn-opt"     data-val="sf_organ"      onclick="selParam('timbre','sf_organ',this)">Orgue Hammond</button>
+          <button class="btn-opt"     data-val="piano"         onclick="selParam('timbre','piano',this)">Synthèse (hors ligne)</button>
+        </div>
+      </div>
+
+      <button class="btn-start" onclick="startQuiz()">
+        ▶ Commencer le quiz
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ ÉCRAN 2 : Question ══ -->
+  <div class="screen" id="screen-quiz">
+    <div class="card">
+      <!-- Barre de progression -->
+      <div class="top-bar">
+        <span class="progress-txt" id="q-counter">1 / 10</span>
+        <div class="progress-wrap"><div class="progress" id="q-progress" style="width:0%"></div></div>
+        <span class="score-badge" id="q-score">0 pts</span>
+      </div>
+
+      <!-- Minuterie -->
+      <div class="timer-wrap">
+        <div style="text-align:center">
+          <div class="timer-circle" id="timer-circle">
+            <div class="timer-inner" id="timer-txt">20</div>
+          </div>
+          <div class="timer-info" id="timer-pts-info">= 20 pts possibles</div>
+        </div>
+      </div>
+
+      <!-- Toggle Arpège -->
+      <div class="arp-row">
+        <span>Arpège</span>
+        <div class="tog" id="arp-tog" onclick="toggleArp()"></div>
+        <span class="arp-warn" id="arp-warn" style="display:none">÷2 pts !</span>
+      </div>
+
+      <!-- Accord caché -->
+      <div class="chord-hidden" id="c-hidden">• • • •</div>
+      <div class="chord-symbol" id="c-reveal" style="display:none"></div>
+      <div class="playing-indicator" id="play-ind"></div>
+
+      <!-- Bouton écouter -->
+      <button class="btn-play" id="btn-jouer" onclick="handlePlay()">
+        <svg viewBox="0 0 16 16"><polygon points="4,2 14,8 4,14"/></svg>Écouter
+      </button>
+
+      <!-- Points flash -->
+      <div class="pts-flash" id="pts-flash"></div>
+
+      <!-- Choix -->
+      <div class="choices-grid" id="choices-grid"></div>
+
+      <!-- Bouton suivant (masqué jusqu'à réponse) -->
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()" style="display:none">
+        Suivant →
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ ÉCRAN 3 : Résultats ══ -->
+  <div class="screen" id="screen-results">
+    <div class="card">
+      <div class="result-title">🏁 Résultats</div>
+      <div class="result-total" id="res-total">0 pts</div>
+      <div style="text-align:center;font-size:42px;font-weight:900;color:var(--text-2);line-height:1;margin:.25rem 0;" id="res-pct">0 %</div>
+      <div class="result-sub" id="res-sub"></div>
+      <div id="res-phrase" style="text-align:center;font-size:14px;font-style:italic;color:var(--text-2);margin:.75rem 0 1.25rem;padding:.75rem;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);"></div>
+      <ul class="result-list" id="res-list"></ul>
+      <button class="btn-restart" onclick="goHome()">↩ Rejouer</button>
+    </div>
+  </div>
+
+</div><!-- /.app -->
+
+<footer>Formation auditive jazz IV · Vitesse 6 · v1.8 · Guillaume St-Laurent · Collège Lionel-Groulx · 2026</footer>
+
+<script>
+const CHORDS = [
+  // 4 sons
+  { id:'Bdim7',   sym:'Bdim7',    sons:4, cat:'dim', ext:null,        root:'B', notes:['B','D','F','Ab'],      desc:'Diminué 7e — symétrique, très instable',             intervals:'1–♭3–♭5–♭♭7',    usage:'Passage chromatique, résolution vers C' },
+  { id:'Ddim7',   sym:'Ddim7',    sons:4, cat:'dim', ext:null,        root:'D', notes:['D','F','Ab','Cb'],      desc:'Diminué 7e (même que Bdim7 / Fdim7 / A♭dim7)',      intervals:'1–♭3–♭5–♭♭7',    usage:'Diminué symétrique, gamme ton-demi' },
+  { id:'Dm7b5',   sym:'Dm7♭5',   sons:4, cat:'dim', ext:null,        root:'D', notes:['D','F','Ab','C'],      desc:'Mi-diminué (ø7) — instable doux, locrien',           intervals:'1–♭3–♭5–♭7',     usage:'ii dans ii–V–i mineur, Locrien' },
+  { id:'Cm7b5',   sym:'Cm7♭5',   sons:4, cat:'dim', ext:null,        root:'C', notes:['C','Eb','Gb','Bb'],    desc:'Mi-diminué (ø7) — couleur locrien grave',            intervals:'1–♭3–♭5–♭7',     usage:'ii dans D♭maj7, voicings mineur harmonique' },
+  { id:'Bmaj7',   sym:'Bmaj7',   sons:4, cat:'ext', ext:null,        root:'B', notes:['B','D#','F#','A#'],    desc:'Majeur 7e — lumineux, élégant',                      intervals:'1–3–5–7',         usage:'Cadence Imaj7, bossa nova' },
+  { id:'Bm7',     sym:'Bm7',     sons:4, cat:'ext', ext:null,        root:'B', notes:['B','D','F#','A'],      desc:'Mineur 7e — sobre, fluide',                          intervals:'1–♭3–5–♭7',      usage:'ii dans A, ballades' },
+  { id:'B7',      sym:'B7',      sons:4, cat:'ext', ext:null,        root:'B', notes:['B','D#','F#','A'],     desc:'Dominant 7e — tension vers E',                       intervals:'1–3–5–♭7',       usage:'V7 dans Em/Emaj, blues' },
+  { id:'Fmaj7',   sym:'Fmaj7',   sons:4, cat:'ext', ext:null,        root:'F', notes:['F','A','C','E'],       desc:'Majeur 7e — doux, ouvert',                           intervals:'1–3–5–7',         usage:'IVmaj7 en Do majeur, bossa' },
+  { id:'Fm7',     sym:'Fm7',     sons:4, cat:'ext', ext:null,        root:'F', notes:['F','Ab','C','Eb'],     desc:'Mineur 7e — sombre, intense',                        intervals:'1–♭3–5–♭7',      usage:'iv en Do mineur, ballades' },
+  { id:'F7',      sym:'F7',      sons:4, cat:'ext', ext:null,        root:'F', notes:['F','A','C','Eb'],      desc:'Dominant 7e — tension blues',                        intervals:'1–3–5–♭7',       usage:'V7 en B♭, blues en Fa' },
+  { id:'Cmaj7',   sym:'Cmaj7',   sons:4, cat:'ext', ext:null,        root:'C', notes:['C','E','G','B'],       desc:'Majeur 7e — doux, lumineux, classique jazz',         intervals:'1–3–5–7',         usage:'Tonique en Do majeur, bossa, ballade' },
+  { id:'Cm7',     sym:'Cm7',     sons:4, cat:'ext', ext:null,        root:'C', notes:['C','Eb','G','Bb'],     desc:'Mineur 7e — sombre, expressif',                      intervals:'1–♭3–5–♭7',      usage:'ii en B♭, iv en G mineur' },
+  { id:'C7',      sym:'C7',      sons:4, cat:'ext', ext:null,        root:'C', notes:['C','E','G','Bb'],      desc:'Dominant 7e — blues, swing',                         intervals:'1–3–5–♭7',       usage:'V7 en F, blues en Do' },
+  { id:'Dm7',     sym:'Dm7',     sons:4, cat:'ext', ext:null,        root:'D', notes:['D','F','A','C'],       desc:'Mineur 7e — mélancolique, fluide',                   intervals:'1–♭3–5–♭7',      usage:'ii en Do majeur, Autumn Leaves' },
+  { id:'Dmaj7',   sym:'Dmaj7',   sons:4, cat:'ext', ext:null,        root:'D', notes:['D','F#','A','C#'],     desc:'Majeur 7e — brillant, riche',                        intervals:'1–3–5–7',         usage:'Tonique en Ré majeur, ballades' },
+  { id:'D7',      sym:'D7',      sons:4, cat:'ext', ext:null,        root:'D', notes:['D','F#','A','C'],      desc:'Dominant 7e — tension vers G',                       intervals:'1–3–5–♭7',       usage:'V7 en Sol, blues en Ré' },
+  { id:'Gm7',     sym:'Gm7',     sons:4, cat:'ext', ext:null,        root:'G', notes:['G','Bb','D','F'],      desc:'Mineur 7e — soyeux, jazz',                           intervals:'1–♭3–5–♭7',      usage:'ii en F, iv en Ré mineur' },
+  { id:'Gmaj7',   sym:'Gmaj7',   sons:4, cat:'ext', ext:null,        root:'G', notes:['G','B','D','F#'],      desc:'Majeur 7e — chaud, campagnard',                      intervals:'1–3–5–7',         usage:'Tonique en Sol majeur, bossa' },
+  { id:'G7',      sym:'G7',      sons:4, cat:'ext', ext:null,        root:'G', notes:['G','B','D','F'],       desc:'Dominant 7e — le V7 par excellence en jazz',         intervals:'1–3–5–♭7',       usage:'V7 en Do, ii–V–I standard' },
+  // 5 sons
+  { id:'G7s9',    sym:'G7♯9',    sons:4, cat:'alt', ext:'♯9',        root:'G', notes:['G','B','F','A#'],      desc:'Accord "Hendrix" — tension maximale, dissonance brûlante', intervals:'1–3–♭7–♯9',      usage:'ii–V–I bebop, blues jazz' },
+  { id:'G7b9',    sym:'G7♭9',    sons:5, cat:'alt', ext:'♭9',        root:'G', notes:['G','B','D','F','Ab'],  desc:'Dominant ♭9 — couleur phrygienne, flamenco, bop',    intervals:'1–3–5–♭7–♭9',   usage:'Substitution tritone, ii–V–i mineur' },
+  { id:'G7s11',   sym:'G7♯11',   sons:6, cat:'alt', ext:'♯11',       root:'G', notes:['G','B','F','C#'],      desc:'Lydien dominant — flottant, moderne, Herbie Hancock', intervals:'1–3–♭7–♯11',     usage:'Transition modale, Lydien dominant' },
+  { id:'G7b9s5',  sym:'G7♭9♯5', sons:5, cat:'alt', ext:'♭9♯5',      root:'G', notes:['G','B','D#','F','Ab'], desc:'Dominant ♭9♯5 — tension augmentée, chromatisme intense', intervals:'1–3–♯5–♭7–♭9', usage:'Cadence ii–V–i mineur, bebop avancé' },
+  { id:'G7s9s5',  sym:'G7♯9♯5', sons:5, cat:'alt', ext:'♯9♯5',      root:'G', notes:['G','B','D#','F','A#'], desc:'Dominant ♯9♯5 — double tension, son "out"',          intervals:'1–3–♯5–♭7–♯9', usage:'Post-bop, free jazz, résolution colorée' },
+  { id:'Cmaj9',   sym:'Cmaj9',   sons:5, cat:'ext', ext:null,        root:'C', notes:['C','E','G','B','D'],   desc:'Majeur 9e — doux, lumineux, impressionniste',        intervals:'1–3–5–7–9',      usage:'Tête de la gamme majeure, bossa nova' },
+  { id:'Dm9',     sym:'Dm9',     sons:5, cat:'ext', ext:null,        root:'D', notes:['D','F','A','C','E'],   desc:'Mineur 9e — mélancolique, velouté',                  intervals:'1–♭3–5–♭7–9',   usage:'ii dans ii–V–I, voicings close position' },
+  { id:'G13',     sym:'G13',     sons:6, cat:'ext', ext:null,        root:'G', notes:['G','B','D','F','E'],   desc:'Dominant 13e — swingant, plein, très jazz',          intervals:'1–3–5–♭7–13',   usage:'Résolution ii–V–I, big band, comping' },
+  { id:'Cmaj7s11',sym:'Cmaj7♯11',sons:6,cat:'ext', ext:null,        root:'C', notes:['C','E','B','F#'],      desc:'Lydien majeur — brillant, flottant, mystérieux',     intervals:'1–3–7–♯11',          usage:'Mode lydien, Brad Mehldau, Chick Corea' },
+  { id:'Cmaj69',  sym:'Cmaj6/9', sons:5, cat:'m69', ext:null,       root:'C', notes:['C','E','G','A','D'],   desc:'Majeur 6/9 — lumineux, pentatonique, Kenny Barron',  intervals:'1–3–5–6–9',      usage:'Voicing final, pentatonique majeur, bossa' },
+  { id:'Fmaj69',  sym:'Fmaj6/9', sons:5, cat:'m69', ext:null,       root:'F', notes:['F','A','C','D','G'],   desc:'Majeur 6/9 — ouvert, aérien, IV majeur jazz',        intervals:'1–3–5–6–9',      usage:'Substitution de Fmaj7, cadence IV jazz' },
+  { id:'Dm69',    sym:'Dm6/9',   sons:5, cat:'m69', ext:null,       root:'D', notes:['D','F','A','B','E'],   desc:'Mineur 6/9 — doux, dorien, Coltrane',               intervals:'1–♭3–5–6–9',     usage:'Dorien, Autumn Leaves, ii dorien' },
+  { id:'Gm9',     sym:'Gm9',     sons:5, cat:'ext', ext:null,        root:'G', notes:['G','Bb','D','F','A'],  desc:'Mineur 9e — soyeux, modal',                          intervals:'1–♭3–5–♭7–9',   usage:'ii en F, musique modale, bossa' },
+  { id:'C9',      sym:'C9',      sons:5, cat:'ext', ext:null,        root:'C', notes:['C','E','G','Bb','D'],  desc:'Dominant 9e — plein, blues jazz',                    intervals:'1–3–5–♭7–9',    usage:'V9 en F, blues, swing' },
+  { id:'D9',      sym:'D9',      sons:5, cat:'ext', ext:null,        root:'D', notes:['D','F#','A','C','E'],  desc:'Dominant 9e — chaud, funky',                         intervals:'1–3–5–♭7–9',    usage:'V9 en G, funk jazz, soul' },
+  { id:'Fmaj9',   sym:'Fmaj9',   sons:5, cat:'ext', ext:null,        root:'F', notes:['F','A','C','E','G'],   desc:'Majeur 9e — aérien, impressionniste',                intervals:'1–3–5–7–9',      usage:'IVmaj9 en Do, bossa, ballade' },
+  { id:'Dm7b5_9', sym:'Dm9♭5',  sons:5, cat:'dim', ext:null,        root:'D', notes:['D','F','Ab','C','E'],  desc:'Mi-diminué avec 9e — locrien #2, sonorité Ravel',    intervals:'1–♭3–♭5–♭7–9',  usage:'ii dans cadence mineure, Locrien #2' },
+  // 6 sons
+  { id:'Dm11',    sym:'Dm11',    sons:6, cat:'ext', ext:null,        root:'D', notes:['D','F','A','C','E','G'], desc:'Mineur 11e — modal, ambiant, McCoy Tyner',        intervals:'1–♭3–5–♭7–9–11', usage:'Dorien, musique modale, So What' },
+  { id:'Cmaj13',  sym:'Cmaj13',  sons:6, cat:'ext', ext:null,        root:'C', notes:['C','E','G','B','D','A'], desc:'Majeur 13e — opulent, orchestral',               intervals:'1–3–5–7–9–13',   usage:'Clôture de cadence majeure, ballades' },
+  { id:'G13_6',   sym:'G13',     sons:6, cat:'ext', ext:null,        root:'G', notes:['G','B','D','F','A','E'], desc:'Dominant 13e complet — riche, big band',         intervals:'1–3–5–♭7–9–13',  usage:'Big band, comping avancé, résolution ii–V–I' },
+  { id:'Dm13',    sym:'Dm13',    sons:6, cat:'ext', ext:null,        root:'D', notes:['D','F','A','C','E','B'], desc:'Mineur 13e — coloré, dorien profond',            intervals:'1–♭3–5–♭7–9–13', usage:'Dorien avancé, comping modal' },
+  { id:'Fmaj13',  sym:'Fmaj13',  sons:6, cat:'ext', ext:null,        root:'F', notes:['F','A','C','E','G','D'], desc:'Majeur 13e — lumineux, ouvert',                  intervals:'1–3–5–7–9–13',   usage:'IVmaj13, cadence lydienne' },
+  { id:'C13',     sym:'C13',     sons:6, cat:'ext', ext:null,        root:'C', notes:['C','E','G','Bb','D','A'], desc:'Dominant 13e — puissant, groove blues-jazz',    intervals:'1–3–5–♭7–9–13',  usage:'V13 en F, blues avancé, comping' },
+  { id:'Gm11',    sym:'Gm11',    sons:6, cat:'ext', ext:null,        root:'G', notes:['G','Bb','D','F','A','C'], desc:'Mineur 11e — modal, ample, Miles Davis',        intervals:'1–♭3–5–♭7–9–11', usage:'Dorien en G, So What, Kind of Blue' },
+  { id:'G7b9s11', sym:'G7♭9♯11',sons:5, cat:'alt', ext:'♭9♯11',     root:'G', notes:['G','B','F','Ab','C#'], desc:'Dominant altéré 6 sons — super-Locrien, post-bop', intervals:'1–3–♭7–♭9–♯11–9', usage:'Cadence altérée avancée, post-bop' },
+  // 7 sons
+  { id:'Cmaj7_13',sym:'Cmaj13♯11',sons:6,cat:'ext',ext:null,        root:'C', notes:['C','E','B','D','F#','A'],    desc:'Majeur 13e Lydien — le plus complet, Chick Corea', intervals:'1–3–7–9–♯11–13',    usage:'Lydien avancé, comping post-bop' },
+  { id:'G7_full', sym:'G13♭9',   sons:6, cat:'alt', ext:'♭9',        root:'G', notes:['G','B','F','Ab','C#','E'],    desc:'Dominant 13e ♭9 — accord de jazz complet',    intervals:'1–3–♭7–♭9–♯11–13',    usage:'Cadence ii–V–I avancée, big band' },
+  { id:'Dm7_full',sym:'Dm13(11)', sons:7, cat:'ext', ext:null,        root:'D', notes:['D','F','A','C','E','G','B'], desc:'Mineur 13e complet avec 11e — dorien total, 7 sons', intervals:'1–♭3–5–♭7–9–11–13', usage:'Dorien complet, comping avancé' },
+  { id:'Fmaj7_full',sym:'Fmaj13♯11',sons:6,cat:'ext',ext:null,      root:'F', notes:['F','A','E','G','B','D'],    desc:'Majeur Lydien 13e — accord de 6 sons, très ouvert', intervals:'1–3–7–9–♯11–13',    usage:'Lydien en F, Herbie Hancock, post-bop' },
+
+  // ── Accords ajoutés pour garantir 4 choix par groupe (root + sons) ──────────────
+
+  // ── Accords minMaj7 (tierce mineure + 7e majeure) ────────────────────
+
+  // 4 sons
+  { id:'CmMaj7',   sym:'CmMaj7',  sons:4, cat:'ext', ext:null,  root:'C', notes:['C','Eb','G','B'],       desc:'Mineur majeur 7e — tension expressive, mineure harmonique', intervals:'1–♭3–5–7',         usage:'Mineure harmonique, gamme mineure mélodique ascendante' },
+  { id:'DmMaj7',   sym:'DmMaj7',  sons:4, cat:'ext', ext:null,  root:'D', notes:['D','F','A','C#'],       desc:'Mineur majeur 7e — tension expressive, mineure harmonique', intervals:'1–♭3–5–7',         usage:'Mineure harmonique en Ré, gamme mélodique' },
+  { id:'GmMaj7',   sym:'GmMaj7',  sons:4, cat:'ext', ext:null,  root:'G', notes:['G','Bb','D','F#'],      desc:'Mineur majeur 7e — tension expressive, couleur latine',    intervals:'1–♭3–5–7',         usage:'Mineure harmonique en Sol, bossa nova' },
+  { id:'FmMaj7',   sym:'FmMaj7',  sons:4, cat:'ext', ext:null,  root:'F', notes:['F','Ab','C','E'],       desc:'Mineur majeur 7e — tension expressive, mineure harmonique', intervals:'1–♭3–5–7',         usage:'Mineure harmonique en Fa, couleur espagnole' },
+  { id:'BmMaj7',   sym:'BmMaj7',  sons:4, cat:'ext', ext:null,  root:'B', notes:['B','D','F#','A#'],      desc:'Mineur majeur 7e — tension expressive, mineure harmonique', intervals:'1–♭3–5–7',         usage:'Mineure harmonique en Si, ballades' },
+
+  // 5 sons (minMaj9)
+  { id:'CmMaj9',   sym:'CmMaj9',  sons:5, cat:'ext', ext:null,  root:'C', notes:['C','Eb','G','B','D'],   desc:'Mineur majeur 9e — riche, mineure mélodique ascendante',   intervals:'1–♭3–5–7–9',     usage:'Gamme mineure mélodique, jazz moderne' },
+  { id:'DmMaj9',   sym:'DmMaj9',  sons:5, cat:'ext', ext:null,  root:'D', notes:['D','F','A','C#','E'],   desc:'Mineur majeur 9e — coloré, expressif',                     intervals:'1–♭3–5–7–9',     usage:'Mineure mélodique en Ré, post-bop' },
+  { id:'GmMaj9',   sym:'GmMaj9',  sons:5, cat:'ext', ext:null,  root:'G', notes:['G','Bb','D','F#','A'],  desc:'Mineur majeur 9e — tendu, moderne',                        intervals:'1–♭3–5–7–9',     usage:'Mineure mélodique en Sol, bossa nova' },
+  { id:'FmMaj9',   sym:'FmMaj9',  sons:5, cat:'ext', ext:null,  root:'F', notes:['F','Ab','C','E','G'],   desc:'Mineur majeur 9e — expressif, latin',                      intervals:'1–♭3–5–7–9',     usage:'Mineure mélodique en Fa, ballades modernes' },
+
+  // C / 5 sons (manquait 1 après déplacement de Cmaj7♯11 vers 6 sons)
+  { id:'Cm9',      sym:'Cm9',      sons:5, cat:'ext', ext:null,  root:'C', notes:['C','Eb','G','Bb','D'],  desc:'Mineur 9e — sombre, expressif, modal',            intervals:'1–♭3–5–♭7–9',    usage:'ii en B♭, iv en Sol mineur' },
+
+  // F / 4 sons (manquait 1)
+  { id:'Fdim7',    sym:'Fdim7',    sons:4, cat:'dim', ext:null,  root:'F', notes:['F','Ab','Cb','Ebb'],       desc:'Diminué 7e — symétrique, instable',              intervals:'1–♭3–♭5–♭♭7',  usage:'Passage chromatique, résolution vers G♭' },
+
+  // G / 4 sons (manquait 1)
+  { id:'Gdim7',    sym:'Gdim7',    sons:4, cat:'dim', ext:null,  root:'G', notes:['G','Bb','Db','Fb'],      desc:'Diminué 7e — symétrique, instable',              intervals:'1–♭3–♭5–♭♭7',  usage:'Passage chromatique, résolution vers A♭' },
+
+  // F / 5 sons (manquait 2)
+  { id:'Fm9',      sym:'Fm9',      sons:5, cat:'ext', ext:null,  root:'F', notes:['F','Ab','C','Eb','G'],  desc:'Mineur 9e — sombre, expressif',                  intervals:'1–♭3–5–♭7–9',    usage:'iv mineur 9e, ballades' },
+  { id:'F9',       sym:'F9',       sons:5, cat:'ext', ext:null,  root:'F', notes:['F','A','C','Eb','G'],   desc:'Dominant 9e — blues-jazz, groove',               intervals:'1–3–5–♭7–9',          usage:'V9 en B♭, blues en Fa' },
+
+  // C / 6 sons (manquait 1)
+  { id:'Cm11',     sym:'Cm11',     sons:6, cat:'ext', ext:null,  root:'C', notes:['C','Eb','G','Bb','D','F'], desc:'Mineur 11e — modal, sombre, ample',             intervals:'1–♭3–5–♭7–9–11', usage:'Dorien en Do, musique modale' },
+
+  // D / 6 sons (manquait 2)
+  { id:'D13',      sym:'D13',      sons:6, cat:'ext', ext:null,  root:'D', notes:['D','F#','A','C','E','B'], desc:'Dominant 13e — swingant, plein',                intervals:'1–3–5–♭7–9–13',   usage:'V13 en Sol, big band' },
+  { id:'Dmaj13',   sym:'Dmaj13',   sons:6, cat:'ext', ext:null,  root:'D', notes:['D','F#','A','C#','E','B'], desc:'Majeur 13e — riche, lumineux',                  intervals:'1–3–5–7–9–13',        usage:'Tonique majeur 13e en Ré' },
+
+  // F / 6 sons (manquait 2)
+  { id:'Fm11',     sym:'Fm11',     sons:6, cat:'ext', ext:null,  root:'F', notes:['F','Ab','C','Eb','G','Bb'], desc:'Mineur 11e — sombre, modal',                   intervals:'1–♭3–5–♭7–9–11', usage:'iv mineur 11e, ballades modales' },
+  { id:'F13',      sym:'F13',      sons:6, cat:'ext', ext:null,  root:'F', notes:['F','A','C','Eb','G','D'],  desc:'Dominant 13e — groove, soul-jazz',              intervals:'1–3–5–♭7–9–13',   usage:'V13 en B♭, blues en Fa' },
+
+  // D / 7 sons — besoin de 3 de plus pour atteindre 4
+  { id:'Dmaj13_7', sym:'Dmaj13♯11', sons:7, cat:'ext', ext:null, root:'D', notes:['D','F#','A','C#','E','G#','B'], desc:'Majeur 13e Lydien — voicing de 7 sons',       intervals:'1–3–5–7–9–♯11–13', usage:'Lydien en Ré, post-bop' },
+  { id:'D13b9',    sym:'D13♭9',    sons:7, cat:'alt', ext:'♭9', root:'D', notes:['D','F#','A','C','Eb','G#','B'], desc:'Dominant 13e ♭9 — très tendu, post-bop',   intervals:'1–3–5–♭7–♭9–♯11–13', usage:'Cadence ii–V–I avancée en Sol' },
+
+  // ═══════════════════════════════════════════════════════════════
+  // FONDAMENTALES BÉMOLS ET DIÈSES
+  // ═══════════════════════════════════════════════════════════════
+
+  // ── B♭ (Si♭) ─────────────────────────────────────────────────
+  { id:'Bbmaj7',   sym:'B♭maj7',  sons:4, cat:'ext', ext:null,  root:'Bb', notes:['Bb','D','F','A'],             desc:'Majeur 7e — doux, lumineux',                       intervals:'1–3–5–7',        usage:'Tonique en Si♭ majeur, bossa' },
+  { id:'Bbm7',     sym:'B♭m7',    sons:4, cat:'ext', ext:null,  root:'Bb', notes:['Bb','Db','F','Ab'],            desc:'Mineur 7e — sombre, expressif',                    intervals:'1–♭3–5–♭7',     usage:'ii en A♭, iv en Fa mineur' },
+  { id:'Bb7',      sym:'B♭7',     sons:4, cat:'ext', ext:null,  root:'Bb', notes:['Bb','D','F','Ab'],             desc:'Dominant 7e — blues, swing',                       intervals:'1–3–5–♭7',      usage:'V7 en Mi♭, blues en Si♭' },
+  { id:'BbmMaj7',  sym:'B♭mMaj7',sons:4, cat:'ext', ext:null,  root:'Bb', notes:['Bb','Db','F','A'],             desc:'Mineur majeur 7e — tension expressive',            intervals:'1–♭3–5–7',        usage:'Mineure harmonique en Si♭' },
+  { id:'Bbmaj9',   sym:'B♭maj9',  sons:5, cat:'ext', ext:null,  root:'Bb', notes:['Bb','D','F','A','C'],          desc:'Majeur 9e — lumineux, impressionniste',            intervals:'1–3–5–7–9',     usage:'Tonique 9e en Si♭, bossa nova' },
+  { id:'Bbm9',     sym:'B♭m9',    sons:5, cat:'ext', ext:null,  root:'Bb', notes:['Bb','Db','F','Ab','C'],        desc:'Mineur 9e — mélancolique, veloute',           intervals:'1–♭3–5–♭7–9', usage:'ii en A♭, musique modale' },
+  { id:'Bb9',      sym:'B♭9',     sons:5, cat:'ext', ext:null,  root:'Bb', notes:['Bb','D','F','Ab','C'],         desc:'Dominant 9e — plein, blues-jazz',                  intervals:'1–3–5–♭7–9',  usage:'V9 en Mi♭, blues en Si♭' },
+  { id:'BbmMaj9',  sym:'B♭mMaj9',sons:5, cat:'ext', ext:null,  root:'Bb', notes:['Bb','Db','F','A','C'],         desc:'Mineur majeur 9e — mineure mélodique',        intervals:'1–♭3–5–7–9',   usage:'Mineure mélodique en Si♭' },
+  { id:'Bb7b9',    sym:'B♭7♭9',   sons:5, cat:'alt', ext:'♭9', root:'Bb', notes:['Bb','D','F','Ab','Cb'],  desc:'Dominant ♭9 — tension phrygienne',   intervals:'1–3–5–♭7–♭9', usage:'V7♭9 en Mi♭, cadence mineure' },
+  { id:'Bbmaj13',  sym:'B♭maj13', sons:6, cat:'ext', ext:null,  root:'Bb', notes:['Bb','D','F','A','C','G'],      desc:'Majeur 13e — opulent, orchestral',                 intervals:'1–3–5–7–9–13',  usage:'Tonique 13e en Si♭, big band' },
+  { id:'Bbm11',    sym:'B♭m11',   sons:6, cat:'ext', ext:null,  root:'Bb', notes:['Bb','Db','F','Ab','C','Eb'],   desc:'Mineur 11e — modal, ample',                        intervals:'1–♭3–5–♭7–9–11', usage:'Dorien en Si♭' },
+  { id:'Bb13',     sym:'B♭13',    sons:6, cat:'ext', ext:null,  root:'Bb', notes:['Bb','D','F','Ab','C','G'],     desc:'Dominant 13e — swingant, big band',                intervals:'1–3–5–♭7–9–13', usage:'V13 en Mi♭' },
+  { id:'Bb7b9s11', sym:'B♭7♭9♯11',sons:5,cat:'alt',ext:'♭9♯11',root:'Bb',notes:['Bb','D','Ab','Cb','E'],   desc:'Dominant altéré — super-locrien', intervals:'1–3–♭7–♭9–♯11–13', usage:'Cadence altérée en Mi♭' },
+
+  // ── E♭ (Mi♭) ─────────────────────────────────────────────────
+  { id:'Ebmaj7',   sym:'E♭maj7',  sons:4, cat:'ext', ext:null,  root:'Eb', notes:['Eb','G','Bb','D'],             desc:'Majeur 7e — doux, cuivré',                   intervals:'1–3–5–7',        usage:'Tonique en Mi♭ majeur, jazz classique' },
+  { id:'Ebm7',     sym:'E♭m7',    sons:4, cat:'ext', ext:null,  root:'Eb', notes:['Eb','Gb','Bb','Db'],            desc:'Mineur 7e — sombre, profond',                      intervals:'1–♭3–5–♭7',     usage:'ii en D♭, iv en Si♭ mineur' },
+  { id:'Eb7',      sym:'E♭7',     sons:4, cat:'ext', ext:null,  root:'Eb', notes:['Eb','G','Bb','Db'],             desc:'Dominant 7e — blues, chaleureux',                  intervals:'1–3–5–♭7',      usage:'V7 en A♭, blues en Mi♭' },
+  { id:'EbmMaj7',  sym:'E♭mMaj7',sons:4, cat:'ext', ext:null,  root:'Eb', notes:['Eb','Gb','Bb','D'],             desc:'Mineur majeur 7e — tension expressive',            intervals:'1–♭3–5–7',        usage:'Mineure harmonique en Mi♭' },
+  { id:'Ebmaj9',   sym:'E♭maj9',  sons:5, cat:'ext', ext:null,  root:'Eb', notes:['Eb','G','Bb','D','F'],          desc:'Majeur 9e — doux, impressionniste',                intervals:'1–3–5–7–9',     usage:'Tonique 9e en Mi♭, bossa' },
+  { id:'Ebm9',     sym:'E♭m9',    sons:5, cat:'ext', ext:null,  root:'Eb', notes:['Eb','Gb','Bb','Db','F'],        desc:'Mineur 9e — sombre, velouté',                 intervals:'1–♭3–5–♭7–9', usage:'Mineur jazz en Mi♭' },
+  { id:'Eb9',      sym:'E♭9',     sons:5, cat:'ext', ext:null,  root:'Eb', notes:['Eb','G','Bb','Db','F'],         desc:'Dominant 9e — funky, blues-jazz',                  intervals:'1–3–5–♭7–9',  usage:'V9 en A♭, blues en Mi♭' },
+  { id:'EbmMaj9',  sym:'E♭mMaj9',sons:5, cat:'ext', ext:null,  root:'Eb', notes:['Eb','Gb','Bb','D','F'],         desc:'Mineur majeur 9e — mineure mélodique',        intervals:'1–♭3–5–7–9',   usage:'Mineure mélodique en Mi♭' },
+  { id:'Eb7b9',    sym:'E♭7♭9',   sons:5, cat:'alt', ext:'♭9', root:'Eb', notes:['Eb','G','Bb','Db','Fb'], desc:'Dominant ♭9 — phrygien, tendu',  intervals:'1–3–5–♭7–♭9', usage:'V7♭9 en A♭, cadence mineure' },
+  { id:'Ebmaj13',  sym:'E♭maj13', sons:6, cat:'ext', ext:null,  root:'Eb', notes:['Eb','G','Bb','D','F','C'],      desc:'Majeur 13e — opulent, orchestral',                 intervals:'1–3–5–7–9–13',  usage:'Tonique 13e en Mi♭, big band' },
+  { id:'Ebm11',    sym:'E♭m11',   sons:6, cat:'ext', ext:null,  root:'Eb', notes:['Eb','Gb','Bb','Db','F','Ab'],   desc:'Mineur 11e — modal, ample',                        intervals:'1–♭3–5–♭7–9–11', usage:'Dorien en Mi♭' },
+  { id:'Eb13',     sym:'E♭13',    sons:6, cat:'ext', ext:null,  root:'Eb', notes:['Eb','G','Bb','Db','F','C'],     desc:'Dominant 13e — puissant, big band',                intervals:'1–3–5–♭7–9–13', usage:'V13 en A♭' },
+  { id:'Eb7b9s11', sym:'E♭7♭9♯11',sons:5,cat:'alt',ext:'♭9♯11',root:'Eb',notes:['Eb','G','Db','Fb','A'],  desc:'Dominant altéré — super-locrien', intervals:'1–3–♭7–♭9–♯11–13', usage:'Cadence altérée en La♭' },
+
+  // ── A♭ (La♭) ─────────────────────────────────────────────────
+  { id:'Abmaj7',   sym:'A♭maj7',  sons:4, cat:'ext', ext:null,  root:'Ab', notes:['Ab','C','Eb','G'],             desc:'Majeur 7e — chaleureux, romantique',               intervals:'1–3–5–7',        usage:'Tonique en La♭ majeur, standards' },
+  { id:'Abm7',     sym:'A♭m7',    sons:4, cat:'ext', ext:null,  root:'Ab', notes:['Ab','Cb','Eb','Gb'],            desc:'Mineur 7e — sombre, mystérieux',             intervals:'1–♭3–5–♭7',     usage:'ii en G♭, iv en Mi♭ mineur' },
+  { id:'Ab7',      sym:'A♭7',     sons:4, cat:'ext', ext:null,  root:'Ab', notes:['Ab','C','Eb','Gb'],             desc:'Dominant 7e — riche, blues',                       intervals:'1–3–5–♭7',      usage:'V7 en D♭, substitution tritone de D7' },
+  { id:'AbmMaj7',  sym:'A♭mMaj7',sons:4, cat:'ext', ext:null,  root:'Ab', notes:['Ab','Cb','Eb','G'],             desc:'Mineur majeur 7e — tension expressive',            intervals:'1–♭3–5–7',        usage:'Mineure harmonique en La♭' },
+  { id:'Abmaj9',   sym:'A♭maj9',  sons:5, cat:'ext', ext:null,  root:'Ab', notes:['Ab','C','Eb','G','Bb'],         desc:'Majeur 9e — lumineux, doux',                       intervals:'1–3–5–7–9',     usage:'Tonique 9e en La♭' },
+  { id:'Abm9',     sym:'A♭m9',    sons:5, cat:'ext', ext:null,  root:'Ab', notes:['Ab','Cb','Eb','Gb','Bb'],       desc:'Mineur 9e — profond, voilé',                  intervals:'1–♭3–5–♭7–9', usage:'Mineur jazz en La♭' },
+  { id:'Ab9',      sym:'A♭9',     sons:5, cat:'ext', ext:null,  root:'Ab', notes:['Ab','C','Eb','Gb','Bb'],        desc:'Dominant 9e — groove, soul-jazz',                  intervals:'1–3–5–♭7–9',  usage:'V9 en D♭' },
+  { id:'AbmMaj9',  sym:'A♭mMaj9',sons:5, cat:'ext', ext:null,  root:'Ab', notes:['Ab','Cb','Eb','G','Bb'],        desc:'Mineur majeur 9e — mineure mélodique',        intervals:'1–♭3–5–7–9',   usage:'Mineure mélodique en La♭' },
+  { id:'Ab7b9',    sym:'A♭7♭9',   sons:5, cat:'alt', ext:'♭9', root:'Ab', notes:['Ab','C','Eb','Gb','Bbb'], desc:'Dominant ♭9 — phrygien',       intervals:'1–3–5–♭7–♭9', usage:'V7♭9 en D♭' },
+  { id:'Abmaj13',  sym:'A♭maj13', sons:6, cat:'ext', ext:null,  root:'Ab', notes:['Ab','C','Eb','G','Bb','F'],     desc:'Majeur 13e — opulent',                             intervals:'1–3–5–7–9–13',  usage:'Tonique 13e en La♭' },
+  { id:'Abm11',    sym:'A♭m11',   sons:6, cat:'ext', ext:null,  root:'Ab', notes:['Ab','Cb','Eb','Gb','Bb','Db'],  desc:'Mineur 11e — modal, sombre',                       intervals:'1–♭3–5–♭7–9–11', usage:'Dorien en La♭' },
+  { id:'Ab13',     sym:'A♭13',    sons:6, cat:'ext', ext:null,  root:'Ab', notes:['Ab','C','Eb','Gb','Bb','F'],    desc:'Dominant 13e — riche, big band',                   intervals:'1–3–5–♭7–9–13', usage:'V13 en D♭' },
+  { id:'Ab7b9s11', sym:'A♭7♭9♯11',sons:5,cat:'alt',ext:'♭9♯11',root:'Ab',notes:['Ab','C','Gb','Bbb','D'], desc:'Dominant altéré — super-locrien', intervals:'1–3–♭7–♭9–♯11–13', usage:'Cadence altérée en Ré♭' },
+
+  // ── F♯ (Fa♯) ─────────────────────────────────────────────────
+  { id:'F#maj7',   sym:'F♯maj7',  sons:4, cat:'ext', ext:null,  root:'F#', notes:['F#','A#','C#','E#'],           desc:'Majeur 7e — brillant, aigu',                       intervals:'1–3–5–7',        usage:'Tonique en Fa♯ majeur, jazz moderne' },
+  { id:'F#m7',     sym:'F♯m7',    sons:4, cat:'ext', ext:null,  root:'F#', notes:['F#','A','C#','E'],             desc:'Mineur 7e — fluide, expressif',                    intervals:'1–♭3–5–♭7',     usage:'ii en Mi, vi en La majeur' },
+  { id:'F#7',      sym:'F♯7',     sons:4, cat:'ext', ext:null,  root:'F#', notes:['F#','A#','C#','E'],            desc:'Dominant 7e — tendu, brillant',                    intervals:'1–3–5–♭7',      usage:'V7 en Si, tritone de C7' },
+  { id:'F#mMaj7',  sym:'F♯mMaj7',sons:4, cat:'ext', ext:null,  root:'F#', notes:['F#','A','C#','E#'],            desc:'Mineur majeur 7e — tension expressive',            intervals:'1–♭3–5–7',        usage:'Mineure harmonique en Fa♯' },
+  { id:'F#maj9',   sym:'F♯maj9',  sons:5, cat:'ext', ext:null,  root:'F#', notes:['F#','A#','C#','E#','G#'],      desc:'Majeur 9e — lumineux, riche',                      intervals:'1–3–5–7–9',     usage:'Tonique 9e en Fa♯' },
+  { id:'F#m9',     sym:'F♯m9',    sons:5, cat:'ext', ext:null,  root:'F#', notes:['F#','A','C#','E','G#'],        desc:'Mineur 9e — expressif, fluide',                    intervals:'1–♭3–5–♭7–9', usage:'ii en Mi, jazz moderne' },
+  { id:'F#9',      sym:'F♯9',     sons:5, cat:'ext', ext:null,  root:'F#', notes:['F#','A#','C#','E','G#'],       desc:'Dominant 9e — funk, blues-jazz',                   intervals:'1–3–5–♭7–9',  usage:'V9 en Si, tritone de C9' },
+  { id:'F#mMaj9',  sym:'F♯mMaj9',sons:5, cat:'ext', ext:null,  root:'F#', notes:['F#','A','C#','E#','G#'],       desc:'Mineur majeur 9e — mineure mélodique',        intervals:'1–♭3–5–7–9',   usage:'Mineure mélodique en Fa♯' },
+  { id:'F#7b9',    sym:'F♯7♭9',   sons:5, cat:'alt', ext:'♭9', root:'F#', notes:['F#','A#','C#','E','G'],  desc:'Dominant ♭9 — phrygien, tendu', intervals:'1–3–5–♭7–♭9', usage:'V7♭9 en Si' },
+  { id:'F#maj13',  sym:'F♯maj13', sons:6, cat:'ext', ext:null,  root:'F#', notes:['F#','A#','C#','E#','G#','D#'], desc:'Majeur 13e — brillant, orchestral',                intervals:'1–3–5–7–9–13',  usage:'Tonique 13e en Fa♯' },
+  { id:'F#m11',    sym:'F♯m11',   sons:6, cat:'ext', ext:null,  root:'F#', notes:['F#','A','C#','E','G#','B'],    desc:'Mineur 11e — modal, expressif',                    intervals:'1–♭3–5–♭7–9–11', usage:'Dorien en Fa♯' },
+  { id:'F#13',     sym:'F♯13',    sons:6, cat:'ext', ext:null,  root:'F#', notes:['F#','A#','C#','E','G#','D#'],  desc:'Dominant 13e — tendu, brillant',                   intervals:'1–3–5–♭7–9–13', usage:'V13 en Si' },
+  { id:'F#7b9s11', sym:'F♯7♭9♯11',sons:5,cat:'alt',ext:'♭9♯11',root:'F#',notes:['F#','A#','E','G','C'],  desc:'Dominant altéré — super-locrien', intervals:'1–3–♭7–♭9–♯11–13', usage:'Cadence altérée en Si' },
+
+  // ── C♯ (Do♯) ─────────────────────────────────────────────────
+  { id:'C#maj7',   sym:'C♯maj7',  sons:4, cat:'ext', ext:null,  root:'C#', notes:['C#','E#','G#','B#'],           desc:'Majeur 7e — brillant, rare',                       intervals:'1–3–5–7',        usage:'Tonique en Do♯ majeur = Ré♭ majeur' },
+  { id:'C#m7',     sym:'C♯m7',    sons:4, cat:'ext', ext:null,  root:'C#', notes:['C#','E','G#','B'],             desc:'Mineur 7e — expressif, couleur jazz',              intervals:'1–♭3–5–♭7',     usage:'ii en Si, vi en Mi majeur' },
+  { id:'C#7',      sym:'C♯7',     sons:4, cat:'ext', ext:null,  root:'C#', notes:['C#','E#','G#','B'],            desc:'Dominant 7e — tendu, exotique',                    intervals:'1–3–5–♭7',      usage:'V7 en Fa♯, tritone de G7' },
+  { id:'C#mMaj7',  sym:'C♯mMaj7',sons:4, cat:'ext', ext:null,  root:'C#', notes:['C#','E','G#','B#'],            desc:'Mineur majeur 7e — tension expressive',            intervals:'1–♭3–5–7',        usage:'Mineure harmonique en Do♯' },
+  { id:'C#maj9',   sym:'C♯maj9',  sons:5, cat:'ext', ext:null,  root:'C#', notes:['C#','E#','G#','B#','D#'],      desc:'Majeur 9e — brillant, riche',                      intervals:'1–3–5–7–9',     usage:'Tonique 9e en Do♯' },
+  { id:'C#m9',     sym:'C♯m9',    sons:5, cat:'ext', ext:null,  root:'C#', notes:['C#','E','G#','B','D#'],        desc:'Mineur 9e — expressif, jazz moderne',              intervals:'1–♭3–5–♭7–9', usage:'ii en Si, post-bop' },
+  { id:'C#9',      sym:'C♯9',     sons:5, cat:'ext', ext:null,  root:'C#', notes:['C#','E#','G#','B','D#'],       desc:'Dominant 9e — funky, blues-jazz',                  intervals:'1–3–5–♭7–9',  usage:'V9 en Fa♯, tritone de G9' },
+  { id:'C#mMaj9',  sym:'C♯mMaj9',sons:5, cat:'ext', ext:null,  root:'C#', notes:['C#','E','G#','B#','D#'],       desc:'Mineur majeur 9e — mineure mélodique',        intervals:'1–♭3–5–7–9',   usage:'Mineure mélodique en Do♯' },
+  { id:'C#7b9',    sym:'C♯7♭9',   sons:5, cat:'alt', ext:'♭9', root:'C#', notes:['C#','E#','G#','B','D'],  desc:'Dominant ♭9 — phrygien, très tendu', intervals:'1–3–5–♭7–♭9', usage:'V7♭9 en Fa♯' },
+  { id:'C#maj13',  sym:'C♯maj13', sons:6, cat:'ext', ext:null,  root:'C#', notes:['C#','E#','G#','B#','D#','A#'], desc:'Majeur 13e — opulent, brillant',                   intervals:'1–3–5–7–9–13',  usage:'Tonique 13e en Do♯' },
+  { id:'C#m11',    sym:'C♯m11',   sons:6, cat:'ext', ext:null,  root:'C#', notes:['C#','E','G#','B','D#','F#'],   desc:'Mineur 11e — modal, profond',                      intervals:'1–♭3–5–♭7–9–11', usage:'Dorien en Do♯' },
+  { id:'C#13',     sym:'C♯13',    sons:6, cat:'ext', ext:null,  root:'C#', notes:['C#','E#','G#','B','D#','A#'],  desc:'Dominant 13e — tendu, jazz moderne',               intervals:'1–3–5–♭7–9–13', usage:'V13 en Fa♯' },
+  { id:'C#7b9s11', sym:'C♯7♭9♯11',sons:5,cat:'alt',ext:'♭9♯11',root:'C#',notes:['C#','E#','B','D','G'],  desc:'Dominant altéré — super-locrien', intervals:'1–3–♭7–♭9–♯11–13', usage:'Cadence altérée en Fa♯' },
+
+  // ── 4e accord D/7sons ──
+  { id:'Dmaj13_full',sym:'Dmaj13',  sons:7,cat:'ext',ext:null,root:'D',notes:['D','F#','A','C#','E','G#','B'],desc:'Majeur 13e Lydien 7 sons',intervals:'1–3–5–7–9–♯11–13',usage:'Lydien en Ré' },
+
+  // ── ADD9 (4 sons) ──
+  { id:'Cadd9',   sym:'Cadd9',      sons:4,cat:'ext',ext:null,root:'C', notes:['C','E','G','D'],          desc:'Majeur add9 — ouvert, sans 7e',intervals:'1–3–5–9',usage:'Folk-jazz, bossa' },
+  { id:'Cmadd9',  sym:'Cmadd9',     sons:4,cat:'ext',ext:null,root:'C', notes:['C','Eb','G','D'],         desc:'Mineur add9 — mélancolique, sans 7e',intervals:'1–♭3–5–9',usage:'Jazz modal' },
+  { id:'Dadd9',   sym:'Dadd9',      sons:4,cat:'ext',ext:null,root:'D', notes:['D','F#','A','E'],         desc:'Majeur add9 — lumineux, sans 7e',intervals:'1–3–5–9',usage:'Jazz moderne' },
+  { id:'Dmadd9',  sym:'Dmadd9',     sons:4,cat:'ext',ext:null,root:'D', notes:['D','F','A','E'],          desc:'Mineur add9 — doux, sans 7e',intervals:'1–♭3–5–9',usage:'Voicing ouvert' },
+  { id:'Fadd9',   sym:'Fadd9',      sons:4,cat:'ext',ext:null,root:'F', notes:['F','A','C','G'],          desc:'Majeur add9 — aérien, sans 7e',intervals:'1–3–5–9',usage:'IV add9, bossa' },
+  { id:'Fmadd9',  sym:'Fmadd9',     sons:4,cat:'ext',ext:null,root:'F', notes:['F','Ab','C','G'],         desc:'Mineur add9 — sombre, sans 7e',intervals:'1–♭3–5–9',usage:'iv mineur add9' },
+  { id:'Gadd9',   sym:'Gadd9',      sons:4,cat:'ext',ext:null,root:'G', notes:['G','B','D','A'],          desc:'Majeur add9 — chaleureux, sans 7e',intervals:'1–3–5–9',usage:'V add9' },
+  { id:'Gmadd9',  sym:'Gmadd9',     sons:4,cat:'ext',ext:null,root:'G', notes:['G','Bb','D','A'],         desc:'Mineur add9 — soyeux, sans 7e',intervals:'1–♭3–5–9',usage:'Modal ouvert' },
+  { id:'Bbadd9',  sym:'B♭add9',sons:4,cat:'ext',ext:null,root:'Bb',notes:['Bb','D','F','C'],         desc:'Majeur add9 — doux, sans 7e',intervals:'1–3–5–9',usage:'Tonique add9 Si♭' },
+  { id:'Bbmadd9', sym:'B♭madd9',sons:4,cat:'ext',ext:null,root:'Bb',notes:['Bb','Db','F','C'],       desc:'Mineur add9 — expressif, sans 7e',intervals:'1–♭3–5–9',usage:'Modal ouvert Si♭' },
+  { id:'Ebadd9',  sym:'E♭add9',sons:4,cat:'ext',ext:null,root:'Eb',notes:['Eb','G','Bb','F'],        desc:'Majeur add9 — cuivré, sans 7e',intervals:'1–3–5–9',usage:'Tonique add9 Mi♭' },
+  { id:'Ebmadd9', sym:'E♭madd9',sons:4,cat:'ext',ext:null,root:'Eb',notes:['Eb','Gb','Bb','F'],      desc:'Mineur add9 — sombre, sans 7e',intervals:'1–♭3–5–9',usage:'Modal ouvert Mi♭' },
+  { id:'Abadd9',  sym:'A♭add9',sons:4,cat:'ext',ext:null,root:'Ab',notes:['Ab','C','Eb','Bb'],       desc:'Majeur add9 — romantique, sans 7e',intervals:'1–3–5–9',usage:'Tonique add9 La♭' },
+  { id:'Abmadd9', sym:'A♭madd9',sons:4,cat:'ext',ext:null,root:'Ab',notes:['Ab','Cb','Eb','Bb'],     desc:'Mineur add9 — mystérieux, sans 7e',intervals:'1–♭3–5–9',usage:'Modal ouvert La♭' },
+  { id:'F#add9',  sym:'F♯add9',sons:4,cat:'ext',ext:null,root:'F#',notes:['F#','A#','C#','G#'],      desc:'Majeur add9 — brillant, sans 7e',intervals:'1–3–5–9',usage:'Tonique add9 Fa♯' },
+  { id:'F#madd9', sym:'F♯madd9',sons:4,cat:'ext',ext:null,root:'F#',notes:['F#','A','C#','G#'],      desc:'Mineur add9 — expressif, sans 7e',intervals:'1–♭3–5–9',usage:'Modal ouvert Fa♯' },
+  { id:'C#add9',  sym:'C♯add9',sons:4,cat:'ext',ext:null,root:'C#',notes:['C#','E#','G#','D#'],      desc:'Majeur add9 — brillant, sans 7e',intervals:'1–3–5–9',usage:'Tonique add9 Do♯' },
+  { id:'C#madd9', sym:'C♯madd9',sons:4,cat:'ext',ext:null,root:'C#',notes:['C#','E','G#','D#'],      desc:'Mineur add9 — expressif, sans 7e',intervals:'1–♭3–5–9',usage:'Modal ouvert Do♯' },
+  { id:'Badd9',   sym:'Badd9',      sons:4,cat:'ext',ext:null,root:'B', notes:['B','D#','F#','C#'],       desc:'Majeur add9 — lumineux, sans 7e',intervals:'1–3–5–9',usage:'Tonique add9 Si' },
+  { id:'Bmadd9',  sym:'Bmadd9',     sons:4,cat:'ext',ext:null,root:'B', notes:['B','D','F#','C#'],        desc:'Mineur add9 — sobre, sans 7e',intervals:'1–♭3–5–9',usage:'Modal ouvert Si' },
+
+  // ── 7SUS4 (4 sons) ──
+  { id:'Csus4',   sym:'C7sus4',     sons:4,cat:'ext',ext:null,root:'C', notes:['C','F','G','Bb'],         desc:'7sus4 — suspendu, sans tierce',intervals:'1–4–5–♭7',usage:'V7sus4 en Fa' },
+  { id:'Dsus4',   sym:'D7sus4',     sons:4,cat:'ext',ext:null,root:'D', notes:['D','G','A','C'],          desc:'7sus4 — suspendu, sans tierce',intervals:'1–4–5–♭7',usage:'V7sus4 en Sol' },
+  { id:'Fsus4',   sym:'F7sus4',     sons:4,cat:'ext',ext:null,root:'F', notes:['F','Bb','C','Eb'],        desc:'7sus4 — suspendu, blues',intervals:'1–4–5–♭7',usage:'V7sus4 en Si♭' },
+  { id:'Gsus4',   sym:'G7sus4',     sons:4,cat:'ext',ext:null,root:'G', notes:['G','C','D','F'],          desc:'7sus4 — soul-jazz',intervals:'1–4–5–♭7',usage:'V7sus4 en Do' },
+  { id:'Bbsus4',  sym:'B♭7sus4',sons:4,cat:'ext',ext:null,root:'Bb',notes:['Bb','Eb','F','Ab'],      desc:'7sus4 — suspendu',intervals:'1–4–5–♭7',usage:'V7sus4 en Mi♭' },
+  { id:'Ebsus4',  sym:'E♭7sus4',sons:4,cat:'ext',ext:null,root:'Eb',notes:['Eb','Ab','Bb','Db'],     desc:'7sus4 — suspendu',intervals:'1–4–5–♭7',usage:'V7sus4 en La♭' },
+  { id:'Absus4',  sym:'A♭7sus4',sons:4,cat:'ext',ext:null,root:'Ab',notes:['Ab','Db','Eb','Gb'],     desc:'7sus4 — suspendu',intervals:'1–4–5–♭7',usage:'V7sus4 en Ré♭' },
+  { id:'F#sus4',  sym:'F♯7sus4',sons:4,cat:'ext',ext:null,root:'F#',notes:['F#','B','C#','E'],       desc:'7sus4 — suspendu',intervals:'1–4–5–♭7',usage:'V7sus4 en Si' },
+  { id:'C#sus4',  sym:'C♯7sus4',sons:4,cat:'ext',ext:null,root:'C#',notes:['C#','F#','G#','B'],      desc:'7sus4 — suspendu',intervals:'1–4–5–♭7',usage:'V7sus4 en Fa♯' },
+  { id:'Bsus4',   sym:'B7sus4',     sons:4,cat:'ext',ext:null,root:'B', notes:['B','E','F#','A'],         desc:'7sus4 — suspendu',intervals:'1–4–5–♭7',usage:'V7sus4 en Mi' },
+
+  // ── 9SUS4 (5 sons) ──
+  { id:'C9sus4',  sym:'C9sus4',     sons:5,cat:'ext',ext:null,root:'C', notes:['C','F','G','Bb','D'],     desc:'9sus4 — flottant, modal',intervals:'1–4–5–♭7–9',usage:'V9sus4 en Fa' },
+  { id:'D9sus4',  sym:'D9sus4',     sons:5,cat:'ext',ext:null,root:'D', notes:['D','G','A','C','E'],      desc:'9sus4 — modal, soul-jazz',intervals:'1–4–5–♭7–9',usage:'V9sus4 en Sol' },
+  { id:'F9sus4',  sym:'F9sus4',     sons:5,cat:'ext',ext:null,root:'F', notes:['F','Bb','C','Eb','G'],    desc:'9sus4 — flottant, groove',intervals:'1–4–5–♭7–9',usage:'V9sus4 en Si♭' },
+  { id:'G9sus4',  sym:'G9sus4',     sons:5,cat:'ext',ext:null,root:'G', notes:['G','C','D','F','A'],      desc:'9sus4 — Miles Davis',intervals:'1–4–5–♭7–9',usage:'V9sus4 en Do' },
+  { id:'Bb9sus4', sym:'B♭9sus4',sons:5,cat:'ext',ext:null,root:'Bb',notes:['Bb','Eb','F','Ab','C'],  desc:'9sus4 — flottant',intervals:'1–4–5–♭7–9',usage:'V9sus4 en Mi♭' },
+  { id:'Eb9sus4', sym:'E♭9sus4',sons:5,cat:'ext',ext:null,root:'Eb',notes:['Eb','Ab','Bb','Db','F'], desc:'9sus4 — groovant',intervals:'1–4–5–♭7–9',usage:'V9sus4 en La♭' },
+  { id:'Ab9sus4', sym:'A♭9sus4',sons:5,cat:'ext',ext:null,root:'Ab',notes:['Ab','Db','Eb','Gb','Bb'],desc:'9sus4 — flottant',intervals:'1–4–5–♭7–9',usage:'V9sus4 en Ré♭' },
+  { id:'F#9sus4', sym:'F♯9sus4',sons:5,cat:'ext',ext:null,root:'F#',notes:['F#','B','C#','E','G#'],  desc:'9sus4 — brillant',intervals:'1–4–5–♭7–9',usage:'V9sus4 en Si' },
+  { id:'C#9sus4', sym:'C♯9sus4',sons:5,cat:'ext',ext:null,root:'C#',notes:['C#','F#','G#','B','D#'], desc:'9sus4 — tendu',intervals:'1–4–5–♭7–9',usage:'V9sus4 en Fa♯' },
+  { id:'B9sus4',  sym:'B9sus4',     sons:5,cat:'ext',ext:null,root:'B', notes:['B','E','F#','A','C#'],    desc:'9sus4 — lyrique',intervals:'1–4–5–♭7–9',usage:'V9sus4 en Mi' },
+
+  // ── SUS2 (4 sons) ──
+
+  // ── B/5sons compléments ──
+  { id:'Bmaj9b',  sym:'Bmaj9',      sons:5,cat:'ext',ext:null,root:'B', notes:['B','D#','F#','A#','C#'], desc:'Majeur 9e — brillant',intervals:'1–3–5–7–9',usage:'Tonique 9e en Si' },
+  { id:'Bm9b',    sym:'Bm9',        sons:5,cat:'ext',ext:null,root:'B', notes:['B','D','F#','A','C#'],  desc:'Mineur 9e — sobre, expressif',intervals:'1–♭3–5–♭7–9',usage:'ii en La' },
+  { id:'B9b',     sym:'B9',         sons:5,cat:'ext',ext:null,root:'B', notes:['B','D#','F#','A','C#'], desc:'Dominant 9e — brillant',intervals:'1–3–5–♭7–9',usage:'V9 en Mi' },
+
+  // 4e accord 6 sons pour Bb, Eb, Ab, F#, C# (m13 — dorien complet)
+  { id:'Bbm13',  sym:'B♭m13',  sons:6, cat:'ext', ext:null, root:'Bb', notes:['Bb','Db','F','Ab','C','G'],  desc:'Mineur 13e — dorien, post-bop', intervals:'1–♭3–5–♭7–9–13', usage:'Dorien en Si♭, jazz modal' },
+  { id:'Ebm13',  sym:'E♭m13',  sons:6, cat:'ext', ext:null, root:'Eb', notes:['Eb','Gb','Bb','Db','F','C'],  desc:'Mineur 13e — dorien, post-bop', intervals:'1–♭3–5–♭7–9–13', usage:'Dorien en Mi♭' },
+  { id:'Abm13',  sym:'A♭m13',  sons:6, cat:'ext', ext:null, root:'Ab', notes:['Ab','Cb','Eb','Gb','Bb','F'],  desc:'Mineur 13e — dorien, post-bop', intervals:'1–♭3–5–♭7–9–13', usage:'Dorien en La♭' },
+  { id:'F#m13',  sym:'F♯m13',  sons:6, cat:'ext', ext:null, root:'F#', notes:['F#','A','C#','E','G#','D#'],  desc:'Mineur 13e — dorien, post-bop', intervals:'1–♭3–5–♭7–9–13', usage:'Dorien en Fa♯' },
+  { id:'C#m13',  sym:'C♯m13',  sons:6, cat:'ext', ext:null, root:'C#', notes:['C#','E','G#','B','D#','A#'],  desc:'Mineur 13e — dorien, post-bop', intervals:'1–♭3–5–♭7–9–13', usage:'Dorien en Do♯' },
+];
+// END_CHORDS
+
+/* ── Audio ── */
+const CHROMA  = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const ENHARMO = {Db:'C#',Eb:'D#',Fb:'E',Gb:'F#',Ab:'G#',Bb:'A#',Cb:'B','E#':'F','B#':'C',Bbb:'A#',Ebb:'D',Fbb:'E',Dbb:'C'};
+const BASE_F  = {C:261.63,'C#':277.18,Db:277.18,D:293.66,'D#':311.13,Eb:311.13,
+                 E:329.63,F:349.23,'F#':369.99,Gb:369.99,G:392.00,'G#':415.30,
+                 Ab:415.30,A:440.00,'A#':466.16,Bb:466.16,B:493.88,
+                 'E#':349.23,'B#':261.63,Cb:493.88,Fb:329.63,Bbb:440.00,
+                 Ebb:293.66,Fbb:329.63,Dbb:261.63,Abb:415.30,Cbb:466.16,Gbb:369.99};
+
+let audioCtx = null;
+let _synthKeepalive = null;
+function getCtx() {
+  if (!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); _reverbNode = null; }
+  if (audioCtx.state !== 'suspended') startSynthKeepalive();
+  return audioCtx;
+}
+function startSynthKeepalive() {
+  if (_synthKeepalive || !audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0, audioCtx.currentTime);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    _synthKeepalive = osc;
+  } catch(e) {}
+}
+function noteChroma(n) { return CHROMA.indexOf(ENHARMO[n]||n); }
+function ascendingFreqs(notes) {
+  const nNotes = notes.length;
+  // Passe 1 : calculer les octShifts normaux
+  const shifts = []; let _os = -1, _prev = -1;
+  notes.forEach((n, i) => {
+    const ch = noteChroma(n);
+    if (ch < 0) { shifts.push(null); return; }
+    if (i > 0 && ch <= _prev) _os++;
+    shifts.push(_os);
+    _prev = ch;
+  });
+
+  // Passe 2 : construire les fréquences avec fix 13e
+  const freqs = [];
+  notes.forEach((n, i) => {
+    const ch = noteChroma(n);
+    if (ch < 0) return;
+    let os = shifts[i];
+
+    // Fix voicing 13e : dans un accord de 6+ sons, si la dernière note (13e)
+    // se retrouve en dessous ou à l'unisson de la 9e (avant-dernière note),
+    // on la monte d'une octave pour qu'elle soit clairement au-dessus.
+    if (nNotes >= 6 && i === nNotes - 1 && shifts[i - 1] !== null) {
+      const base13 = BASE_F[n] || BASE_F[ENHARMO[n]] || 261.63;
+      const prev_n = notes[i - 1];
+      const base9  = BASE_F[prev_n] || BASE_F[ENHARMO[prev_n]] || 261.63;
+      const freq13 = base13 * Math.pow(2, os);
+      const freq9  = base9  * Math.pow(2, shifts[i - 1]);
+      if (freq13 <= freq9) {
+        os++;
+      }
+    }
+
+    const base = BASE_F[n] || BASE_F[ENHARMO[n]] || 261.63;
+    const freq = base * Math.pow(2, os);
+    if (isFinite(freq) && freq > 0) freqs.push(freq);
+  });
+  return freqs;
+}
+
+// ── Réverbération légère partagée ─────────────────────────────
+let _reverbNode = null;
+function getReverb(ctx) {
+  if (_reverbNode) return _reverbNode;
+  const len = ctx.sampleRate * 1.4;
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < len; i++) {
+      // Déclin exponentiel avec bruit filtré
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+    }
+  }
+  const conv = ctx.createConvolver();
+  conv.buffer = buf;
+  const wet = ctx.createGain(); wet.gain.value = 0.18;
+  conv.connect(wet); wet.connect(ctx.destination);
+  _reverbNode = conv;
+  return conv;
+}
+
+function playNotePiano(freq, t, dur, gain) {
+  const ctx = getCtx();
+  const rev = getReverb(ctx);
+
+  // Compresseur doux pour homogénéiser le niveau
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -18; comp.knee.value = 12;
+  comp.ratio.value = 3; comp.attack.value = 0.003; comp.release.value = 0.15;
+  comp.connect(ctx.destination); comp.connect(rev);
+
+  const master = ctx.createGain();
+  // Enveloppe piano : attaque percussive, déclin naturel
+  master.gain.setValueAtTime(0.0001, t);
+  master.gain.linearRampToValueAtTime(gain * 1.1, t + 0.006);
+  master.gain.exponentialRampToValueAtTime(gain * 0.62, t + 0.07);
+  master.gain.exponentialRampToValueAtTime(gain * 0.35, t + 0.35);
+  master.gain.exponentialRampToValueAtTime(gain * 0.18, t + 1.0);
+  master.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.3);
+  master.connect(comp);
+
+  // Filtre passe-bas qui s'obscurcit dans le temps (corde qui s'amortit)
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(6000, t);
+  filter.frequency.exponentialRampToValueAtTime(2800, t + 0.1);
+  filter.frequency.exponentialRampToValueAtTime(1400, t + 0.6);
+  filter.Q.value = 0.5;
+  filter.connect(master);
+
+  // Harmoniques — légère désaccordure pour chorus naturel
+  const partials = [
+    {m:1, v:1.0,  d:0},
+    {m:2, v:0.50, d:0.0007},
+    {m:3, v:0.22, d:0.0013},
+    {m:4, v:0.13, d:0.002},
+    {m:5, v:0.08, d:0.003},
+    {m:6, v:0.045,d:0.004},
+    {m:7, v:0.025,d:0.005},
+  ];
+  partials.forEach(({m, v, d}) => {
+    const osc = ctx.createOscillator(), gp = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq * m * (1 + d);
+    gp.gain.setValueAtTime(v, t);
+    if (m > 2) gp.gain.exponentialRampToValueAtTime(v * 0.04, t + 0.08 / (m * 0.4));
+    osc.connect(gp); gp.connect(filter);
+    osc.start(t); osc.stop(t + dur + 0.5);
+  });
+
+  // Bruit d'attaque (marteau)
+  const bufSize = Math.floor(ctx.sampleRate * 0.014);
+  const nb = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+  const nd = nb.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 1.5);
+  const noise = ctx.createBufferSource(); noise.buffer = nb;
+  const ng = ctx.createGain();
+  ng.gain.setValueAtTime(gain * 0.09, t);
+  ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.014);
+  noise.connect(ng); ng.connect(master);
+  noise.start(t); noise.stop(t + 0.02);
+}
+
+function playNoteVibraphone(freq, t, dur, gain) {
+  const ctx = getCtx();
+  const rev = getReverb(ctx);
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.0001, t);
+  master.gain.linearRampToValueAtTime(gain, t + 0.004);
+  master.gain.exponentialRampToValueAtTime(gain * 0.65, t + 0.04);
+  master.gain.exponentialRampToValueAtTime(0.0001, t + dur * 1.5);
+  master.connect(ctx.destination); master.connect(rev);
+
+  // Trémolo (roue du vibraphone)
+  const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
+  lfo.frequency.value = 4.8; lfoGain.gain.value = 0.06;
+  const tremoloGain = ctx.createGain(); tremoloGain.gain.value = 1;
+  lfo.connect(lfoGain); lfoGain.connect(tremoloGain.gain);
+  lfo.start(t); lfo.stop(t + dur + 1);
+
+  // Vibrato léger sur la hauteur
+  const vibLfo = ctx.createOscillator(), vibGain = ctx.createGain();
+  vibLfo.frequency.value = 5.0; vibGain.gain.value = freq * 0.003;
+  vibLfo.connect(vibGain); vibLfo.start(t); vibLfo.stop(t + dur + 1);
+
+  [{m:1,v:1.0},{m:2,v:0.22},{m:3,v:0.07},{m:4,v:0.03}].forEach(({m, v}) => {
+    const osc = ctx.createOscillator(), gp = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.value = freq * m;
+    if (m === 1) vibGain.connect(osc.frequency);
+    gp.gain.setValueAtTime(v, t);
+    gp.gain.exponentialRampToValueAtTime(v * 0.04, t + dur * 1.3);
+    osc.connect(gp); gp.connect(tremoloGain);
+    osc.start(t); osc.stop(t + dur + 1);
+  });
+  tremoloGain.connect(master);
+}
+
+function playNoteOrgan(freq, t, dur, gain) {
+  const ctx = getCtx();
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.0001, t);
+  master.gain.linearRampToValueAtTime(gain, t + 0.010);
+  master.gain.setValueAtTime(gain, t + dur - 0.012);
+  master.gain.linearRampToValueAtTime(0.0001, t + dur + 0.01);
+  master.connect(ctx.destination);
+
+  // Léger chorus Hammond
+  const chorus = ctx.createDelay(); chorus.delayTime.value = 0.007;
+  const chorusGain = ctx.createGain(); chorusGain.gain.value = 0.18;
+  chorus.connect(chorusGain); chorusGain.connect(ctx.destination);
+  master.connect(chorus);
+
+  // Drawbars Hammond typiques (8', 4', 2⅔', 2', 1⅗', 1')
+  [{m:1,v:.85},{m:2,v:.70},{m:3,v:.38},{m:4,v:.42},{m:5,v:.18},{m:6,v:.12},{m:8,v:.06}]
+  .forEach(({m, v}) => {
+    const osc = ctx.createOscillator(), gp = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.value = freq * m; gp.gain.value = v;
+    osc.connect(gp); gp.connect(master);
+    osc.start(t); osc.stop(t + dur + 0.05);
+  });
+}
+
+function playNoteGuitar(freq, t, dur, gain) {
+  const ctx = getCtx();
+  const rev = getReverb(ctx);
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.0001, t);
+  master.gain.linearRampToValueAtTime(gain, t + 0.012);
+  master.gain.exponentialRampToValueAtTime(gain * 0.45, t + 0.10);
+  master.gain.exponentialRampToValueAtTime(gain * 0.18, t + 0.45);
+  master.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(dur, 2.0));
+  master.connect(ctx.destination); master.connect(rev);
+
+  const filter = ctx.createBiquadFilter(); filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(4000, t);
+  filter.frequency.exponentialRampToValueAtTime(1800, t + 0.15);
+  filter.frequency.exponentialRampToValueAtTime(900, t + 0.6);
+  filter.Q.value = 1.0; filter.connect(master);
+
+  [{m:1,v:1.0,d:0},{m:2,v:0.58,d:0.0005},{m:3,v:0.32,d:0.001},
+   {m:4,v:0.20,d:0.0015},{m:5,v:0.11,d:0.002},{m:6,v:0.06,d:0.003}]
+  .forEach(({m, v, d}) => {
+    const osc = ctx.createOscillator(), gp = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.value = freq * m * (1 + d);
+    gp.gain.setValueAtTime(v, t);
+    if (m > 2) gp.gain.exponentialRampToValueAtTime(v * 0.04, t + 0.08 / (m * 0.35));
+    osc.connect(gp); gp.connect(filter);
+    osc.start(t); osc.stop(t + dur + 0.2);
+  });
+
+  // Bruit de médiator
+  const bufSize = Math.floor(ctx.sampleRate * 0.007);
+  const nb = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+  const nd = nb.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 2);
+  const noise = ctx.createBufferSource(); noise.buffer = nb;
+  const ng = ctx.createGain();
+  ng.gain.setValueAtTime(gain * 0.07, t);
+  ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.007);
+  noise.connect(ng); ng.connect(master);
+  noise.start(t); noise.stop(t + 0.01);
+}
+function playNote(freq,t,dur,gain=0.16){
+  if(timbre.startsWith('sf_')){
+    // soundfont-player : t est déjà en sfAudioCtx.currentTime
+    if(!playSfNote(timbre, freq, t, dur, gain)){
+      playNotePiano(freq,t,dur,gain); // fallback
+    }
+    return;
+  }
+  if(timbre==='piano')           playNotePiano(freq,t,dur,gain);
+  else if(timbre==='vibraphone') playNoteVibraphone(freq,t,dur,gain);
+  else if(timbre==='orgue')      playNoteOrgan(freq,t,dur,gain);
+  else if(timbre==='guitare')    playNoteGuitar(freq,t,dur,gain);
+}
+function playChordWithRoot(chord,doArp){
+  if(!chord || !chord.notes || !chord.root) return 1000;
+  const isSf = timbre.startsWith('sf_');
+  const ctx   = isSf ? getSfAudioCtx() : getCtx();
+
+  const doPlay = () => {
+    try {
+      const now = ctx.currentTime + 0.01;
+      const rootFreq = (BASE_F[chord.root] || 261.63) * 0.5;
+      playNote(rootFreq, now, 0.9, 0.22);
+      const chordStart = now + 0.9 + 0.25;
+      const freqs = ascendingFreqs(chord.notes);
+      freqs.forEach((freq,i)=>{ playNote(freq, chordStart+(doArp?i*0.14:0), 1.9); });
+    } catch(e) { console.warn('playChord erreur:', e); }
+  };
+
+  try {
+    if(ctx.state === 'suspended'){
+      ctx.resume().catch(()=>{});
+    }
+    doPlay(); // jouer immédiatement sans attendre resume()
+  } catch(e) { console.warn('ctx erreur:', e); }
+  return (0.9+0.25+(doArp?chord.notes.length*0.14:0)+1.9)*1000;
+}
+
+
+
+const NOTE_SOL = {'C':'Do', 'C#':'Do♯', 'Cb':'Do♭', 'Cbb':'Do♭♭', 'D':'Ré', 'D#':'Ré♯', 'Db':'Ré♭', 'Dbb':'Ré♭♭', 'E':'Mi', 'E#':'Mi♯', 'Eb':'Mi♭', 'Ebb':'Mi♭♭', 'F':'Fa', 'F#':'Fa♯', 'Fb':'Fa♭', 'Fbb':'Fa♭♭', 'G':'Sol', 'G#':'Sol♯', 'Gb':'Sol♭', 'Gbb':'Sol♭♭', 'A':'La', 'A#':'La♯', 'Ab':'La♭', 'Abb':'La♭♭', 'B':'Si', 'B#':'Si♯', 'Bb':'Si♭', 'Bbb':'Si♭♭'};
+function toSol(n){ return NOTE_SOL[n] || n; }
+
+
+
+// ── Helpers ──────────────────────────────────────────────────
+function shuffle(a) { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
+function pick(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+
+// ── État global ──────────────────────────────────────────────
+let params = { nb: 5, cat: 'all', timbre: 'sf_piano' };
+let quizState = null; // {questions, idx, score, history, arp, playing, timerVal, timerInterval}
+
+// ── Sélection des paramètres ─────────────────────────────────
+function selParam(type, val, btn) {
+  params[type] = val;
+  const grp = document.getElementById('grp-' + type);
+  grp.querySelectorAll('.btn-opt').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+// ── Démarrer le quiz ─────────────────────────────────────────
+function startQuiz() {
+  // Construire le pool selon la catégorie
+  let pool = CHORDS.filter(c => {
+    if (params.cat === 'all') return true;
+    if (params.cat === '4')    return c.sons === 4;
+    if (params.cat === '5')    return c.sons === 5;
+    if (params.cat === '6plus') return c.sons >= 6;
+    return true;
+  });
+
+  if (pool.length < 4) { alert('Pas assez d\'accords dans cette catégorie.'); return; }
+
+  // Tirer les questions (sans répétition si possible)
+  const nb = params.nb;
+  let questions = [];
+  const shuffled = shuffle(pool);
+  for (let i = 0; i < nb; i++) {
+    questions.push(shuffled[i % shuffled.length]);
+  }
+
+  timbre = params.timbre;
+  quizState = {
+    questions,
+    idx: 0,
+    score: 0,
+    history: [],
+    arp: false,
+    playing: false,
+    timerVal: 20,
+    timerInterval: null,
+    pool,
+    answered: false,
+  };
+
+  showScreen('screen-quiz');
+  unlockAudioCtx();
+  preloadDefaultSf();
+  renderQuestion();
+}
+
+// ── Afficher une question ────────────────────────────────────
+function renderQuestion() {
+  const st = quizState;
+  const chord = st.questions[st.idx];
+  st.answered = false;
+  st.playing = false;
+  st.arp = false; // réinitialiser l'arpège à off pour chaque question
+
+  // Progress
+  const total = st.questions.length;
+  document.getElementById('q-counter').textContent = (st.idx + 1) + ' / ' + total;
+  document.getElementById('q-progress').style.width = (st.idx / total * 100) + '%';
+  document.getElementById('q-score').textContent = st.score + ' pts';
+
+  // Accord caché
+  document.getElementById('c-hidden').style.display = 'flex';
+  const rev = document.getElementById('c-reveal');
+  rev.style.display = 'none'; rev.textContent = '';
+  document.getElementById('pts-flash').textContent = '';
+  document.getElementById('play-ind').textContent = '';
+
+  // Arpège
+  document.getElementById('arp-tog').className = 'tog' + (st.arp ? ' on' : '');
+  const warnEl = document.getElementById('arp-warn');
+  warnEl.textContent = '÷2 pts !';
+  warnEl.style.display = st.arp ? 'inline' : 'none';
+
+  // Minuterie
+  clearTimer();
+  st.timerVal = 20;
+  updateTimerUI(20);
+
+  // Bouton jouer
+  const btnJ = document.getElementById('btn-jouer');
+  btnJ.disabled = false;
+  document.getElementById('btn-next').style.display = 'none';
+
+  // Générer 6 choix avec la même fondamentale
+  const sameRoot = st.pool.filter(c => c.id !== chord.id && c.root === chord.root);
+  // Si pas assez avec la même fondamentale, compléter avec d'autres fondamentales
+  let wrongPool = shuffle(sameRoot);
+  if (wrongPool.length < 5) {
+    const others = shuffle(st.pool.filter(c => c.id !== chord.id && c.root !== chord.root));
+    wrongPool = shuffle([...sameRoot, ...others]);
+  }
+  const choices = shuffle([chord, ...wrongPool.slice(0, 5)]);
+  const grid = document.getElementById('choices-grid');
+  grid.innerHTML = choices.map(c =>
+    `<button class="ch-btn" id="ch-${c.id}" onclick="checkAns('${c.id}','${chord.id}')">${c.sym}</button>`
+  ).join('');
+}
+
+// ── Écouter ──────────────────────────────────────────────────
+function handlePlay() {
+  const st = quizState;
+  if (!st || st.playing) return;
+  st.playing = true;
+  const btn = document.getElementById('btn-jouer');
+  btn.disabled = true;
+
+  const chord = st.questions[st.idx];
+  const ind = document.getElementById('play-ind');
+
+  const doPlay = () => {
+    ind.textContent = '♩ Fondamentale…';
+    let ms = 0;
+    try { ms = playChordWithRoot(chord, st.arp); } catch(e) {}
+    setTimeout(() => { ind.textContent = '♩♩ Accord complet…'; }, (0.9 + 0.25) * 1000);
+    setTimeout(() => {
+      st.playing = false;
+      btn.disabled = false;
+      ind.textContent = '';
+      // Démarrer le chrono seulement au premier écouter
+      if (!st.timerStarted) {
+        st.timerStarted = true;
+        startTimer();
+      }
+    }, ms);
+  };
+
+  if (timbre.startsWith('sf_') && sfPending) {
+    ind.textContent = 'Chargement…';
+    sfPendingCallbacks.push(doPlay);
+  } else {
+    doPlay();
+  }
+}
+
+// ── Timer ────────────────────────────────────────────────────
+function startTimer() {
+  const st = quizState;
+  if (st.timerInterval) return;
+  st.timerInterval = setInterval(() => {
+    // Guard : si déjà répondu, stopper immédiatement sans toucher à l'UI
+    if (st.answered) { clearTimer(); return; }
+    st.timerVal--;
+    updateTimerUI(st.timerVal);
+    if (st.timerVal <= 0) {
+      clearTimer();
+      if (!st.answered) timeOut();
+    }
+  }, 1000);
+}
+
+function clearTimer() {
+  const st = quizState;
+  if (st && st.timerInterval) {
+    clearInterval(st.timerInterval);
+    st.timerInterval = null;
+  }
+  if (quizState) {
+    quizState.timerStarted = false;
+  }
+}
+
+function updateTimerUI(val) {
+  const txt = document.getElementById('timer-txt');
+  const circle = document.getElementById('timer-circle');
+  const info = document.getElementById('timer-pts-info');
+  if (!txt) return;
+  txt.textContent = Math.max(val, 0);
+  const pct = Math.max(val, 0) / 20;
+  const deg = Math.round(pct * 360);
+  const color = val <= 5 ? '#CC2027' : val <= 10 ? '#D4700A' : '#CC2027';
+  circle.style.background = `conic-gradient(${color} ${deg}deg, #E8E6E6 ${deg}deg)`;
+  circle.className = 'timer-circle' + (val <= 5 ? ' urgent' : '');
+  const rawPts = Math.round(Math.max(val,0) / 2 * 10) / 10;
+  const pts = quizState && quizState.arp ? Math.round(rawPts / 2 * 10) / 10 : rawPts;
+  info.textContent = '= ' + pts + ' pt' + (pts !== 1 ? 's' : '') + ' possibles';
+}
+
+function timeOut() {
+  const st = quizState;
+  if (!st || st.answered) return;
+  st.answered = true;
+  clearTimer();
+  const chord = st.questions[st.idx];
+
+  // Révéler la réponse
+  document.getElementById('c-hidden').style.display = 'none';
+  const rev = document.getElementById('c-reveal');
+  rev.textContent = chord.sym; rev.style.display = 'flex';
+
+  // Flash 0 pts
+  const flash = document.getElementById('pts-flash');
+  flash.textContent = '0 pt — Temps écoulé !';
+  flash.className = 'pts-flash wrong';
+
+  // Colorier les boutons
+  document.querySelectorAll('.ch-btn').forEach(b => {
+    b.disabled = true;
+    if (b.id === 'ch-' + chord.id) b.classList.add('ok');
+  });
+
+  st.history.push({ chord, pts: 0, correct: false, timeLeft: 0, arp: st.arp, timeout: true });
+
+  setTimeout(() => showNext(), 2000);
+}
+
+// ── Vérifier la réponse ──────────────────────────────────────
+function checkAns(chosenId, correctId) {
+  const st = quizState;
+  if (!st || st.answered) return;
+  // Capturer le temps restant instantanément au clic, puis stopper le chrono
+  const timeLeft = st.timerVal;
+  st.answered = true;
+  clearTimer();
+  const correct = chosenId === correctId;
+  const basePts = correct ? Math.round(Math.max(timeLeft, 0) / 2 * 10) / 10 : 0;
+  const pts = (correct && st.arp) ? Math.round(basePts / 2) : basePts;
+
+  if (correct) st.score += pts;
+
+  const chord = st.questions[st.idx];
+
+  // Révéler le nom
+  document.getElementById('c-hidden').style.display = 'none';
+  const rev = document.getElementById('c-reveal');
+  rev.textContent = chord.sym; rev.style.display = 'flex';
+
+  // Flash points
+  const flash = document.getElementById('pts-flash');
+  if (correct) {
+    flash.textContent = '+' + pts + ' pt' + (pts > 1 ? 's' : '') + (st.arp && pts < basePts ? ' (arpège ÷2)' : '');
+    flash.className = 'pts-flash correct';
+  } else {
+    flash.textContent = '0 pt';
+    flash.className = 'pts-flash wrong';
+  }
+
+  // Score
+  document.getElementById('q-score').textContent = st.score + ' pts';
+
+  // Colorier les boutons
+  document.querySelectorAll('.ch-btn').forEach(b => {
+    b.disabled = true;
+    if (b.id === 'ch-' + correctId) b.classList.add('ok');
+    else if (b.id === 'ch-' + chosenId && !correct) b.classList.add('ko');
+  });
+
+  st.history.push({ chord, pts, correct, timeLeft, arp: st.arp });
+
+  // Bouton suivant ou auto-avance
+  const btnNext = document.getElementById('btn-next');
+  btnNext.style.display = 'block';
+  btnNext.textContent = st.idx + 1 >= st.questions.length ? 'Voir les résultats →' : 'Suivant →';
+}
+
+// ── Question suivante ────────────────────────────────────────
+function nextQuestion() {
+  const st = quizState;
+  st.idx++;
+  if (st.idx >= st.questions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showNext() {
+  const st = quizState;
+  st.idx++;
+  if (st.idx >= st.questions.length) showResults();
+  else renderQuestion();
+}
+
+// ── Toggle arpège ────────────────────────────────────────────
+function toggleArp() {
+  const st = quizState;
+  if (!st) return;
+  st.arp = !st.arp;
+  document.getElementById('arp-tog').className = 'tog' + (st.arp ? ' on' : '');
+  const warn = document.getElementById('arp-warn');
+  if (st.answered) {
+    // Après réponse : toggle libre pour réécouter, pas de pénalité
+    warn.textContent = st.arp ? '(réécoute seulement)' : '';
+    warn.style.display = st.arp ? 'inline' : 'none';
+  } else {
+    warn.textContent = '÷2 pts !';
+    warn.style.display = st.arp ? 'inline' : 'none';
+    updateTimerUI(st.timerVal);
+  }
+}
+
+// ── Résultats ────────────────────────────────────────────────
+function showResults() {
+  const st = quizState;
+  showScreen('screen-results');
+
+  const nb = st.questions.length;
+  const maxPts = nb * 10;
+  const pct = maxPts > 0 ? Math.round(st.score / maxPts * 100) : 0;
+
+  document.getElementById('res-total').textContent = st.score + ' pts';
+  document.getElementById('res-pct').textContent = pct + ' %';
+  document.getElementById('res-sub').textContent =
+    nb + ' question' + (nb > 1 ? 's' : '') + ' · max théorique : ' + maxPts + ' pts';
+
+  // Phrase encourageante selon le score
+  const phrases = [
+    { min: 90, txt: '🏆 Exceptionnel ! Tu as une oreille de jazz pro !' },
+    { min: 75, txt: '🎷 Très bien ! Quelques secondes de plus et tu décroches le solo !' },
+    { min: 60, txt: '🎹 Bon travail ! Continue à pratiquer, tu progresses bien !' },
+    { min: 40, txt: '🎵 Pas mal pour commencer ! L\'oreille se forme avec la répétition.' },
+    { min: 20, txt: '💪 C\'est un début ! Réécoute les accords et réessaie.' },
+    { min: 0,  txt: '🎶 Ne te décourage pas ! Même les pros ont commencé par zéro.' },
+  ];
+  const phrase = phrases.find(p => pct >= p.min) || phrases[phrases.length - 1];
+  document.getElementById('res-phrase').textContent = phrase.txt;
+
+  const list = document.getElementById('res-list');
+  list.innerHTML = st.history.map((h, i) => {
+    const detail = h.timeout ? 'Temps écoulé' :
+      (h.correct ? h.timeLeft + 's restantes' + (h.arp ? ' · arpège ÷2' : '') : 'Mauvaise réponse');
+    return `<li class="${h.correct ? 'correct' : 'wrong'}">
+      <span>
+        <span class="chord-name">${i+1}. ${h.chord.sym}</span>
+        <span class="detail"> — ${detail}</span>
+      </span>
+      <span class="pts-col">${h.pts} pt${h.pts > 1 ? 's' : ''}</span>
+    </li>`;
+  }).join('');
+}
+
+// ── Navigation ───────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() {
+  if (quizState && quizState.timerInterval) clearInterval(quizState.timerInterval);
+  quizState = null;
+  showScreen('screen-home');
+}
+
+// ── playChordWithRoot (version locale) ──────────────────────
+function playChordWithRoot(chord, doArp) {
+  if (!chord || !chord.notes || !chord.root) return 1000;
+  const isSf = timbre.startsWith('sf_');
+  const ctx = isSf ? getSfAudioCtx() : getCtx();
+
+  const doPlay = () => {
+    try {
+      const now = ctx.currentTime + 0.01;
+      const rootFreq = (BASE_F[chord.root] || 261.63) * 0.5;
+      playNote(rootFreq, now, 0.9, 0.22);
+      const chordStart = now + 0.9 + 0.25;
+      const freqs = ascendingFreqs(chord.notes);
+      freqs.forEach((freq, i) => { playNote(freq, chordStart + (doArp ? i * 0.14 : 0), 1.9); });
+    } catch(e) { console.warn('playChord erreur:', e); }
+  };
+
+  try {
+    if (ctx.state === 'suspended') { ctx.resume().catch(() => {}); }
+    doPlay();
+  } catch(e) { console.warn('ctx erreur:', e); }
+  return (0.9 + 0.25 + (doArp ? chord.notes.length * 0.14 : 0) + 1.9) * 1000;
+}
+
+// ── Init ─────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  if (timbre.startsWith('sf_')) preloadDefaultSf();
+});
+document.addEventListener('touchstart', function iosTouchUnlock() {
+  unlockAudioCtx(); preloadDefaultSf();
+}, { once: true, passive: true });
+document.addEventListener('click', function desktopClickUnlock() {
+  unlockAudioCtx(); preloadDefaultSf();
+}, { once: true });
+
+</script>
+</body>
+</html>
